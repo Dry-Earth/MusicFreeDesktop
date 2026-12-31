@@ -57,7 +57,7 @@ jobs:
                   curl -fsSLo /tmp/alarm.tar.gz http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
                   sudo mkdir -p /alarm
                   sudo tar -xzf /tmp/alarm.tar.gz -C /alarm
-                  sudo cp /etc/resolv.conf /alarm/etc/resolv.conf
+                  sudo cp --remove-destination "$(readlink -f /etc/resolv.conf)" /alarm/etc/resolv.conf
                   sudo mount --bind /proc /alarm/proc
                   sudo mount --bind /sys /alarm/sys
                   sudo mount --bind /dev /alarm/dev
