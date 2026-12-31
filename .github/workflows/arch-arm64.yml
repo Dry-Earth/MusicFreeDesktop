@@ -59,12 +59,8 @@ jobs:
                   sudo tar -xzf /tmp/alarm.tar.gz -C /alarm
                   sudo cp --remove-destination "$(readlink -f /etc/resolv.conf)" /alarm/etc/resolv.conf
                   sudo mount --bind /proc /alarm/proc
-                  sudo ln -sf /proc/self/mounts /alarm/etc/mtab
-                  sudo mount --bind /alarm /alarm
                   sudo mount --bind /sys /alarm/sys
                   sudo mount --bind /dev /alarm/dev
-                  sudo mkdir -p /alarm/var/cache/pacman/pkg
-                  sudo mount --bind /alarm/var/cache/pacman/pkg /alarm/var/cache/pacman/pkg
 
             - name: Build package in chroot
               run: |
@@ -77,7 +73,8 @@ jobs:
                   set -euo pipefail
                   pacman-key --init
                   pacman-key --populate archlinuxarm
-                  pacman -Syu --noconfirm --needed base-devel curl zstd
+                  sed -i '/^CheckSpace/d' /etc/pacman.conf
+                  pacman -Sy --noconfirm --needed fakeroot libarchive zstd curl
                   su alarm -c 'cd ~/pkg && PKGEXT=.pkg.tar.zst makepkg -f --noconfirm'
                   EOF
                   sudo chmod +x /alarm/build.sh
