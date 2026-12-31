@@ -2,7 +2,7 @@
  * systemUtil — 主进程层
  *
  * 职责:
- *  1. 应用控制（退出、缓存管理、版本检查）
+ *  1. 应用控制（退出、缓存管理）
  *  2. 窗口控制（最小化、最大化、显示/隐藏、歌词/迷你模式窗口）
  *  3. Shell 操作（打开 URL、打开路径、在文件管理器中定位）
  *  4. 原生 Dialog（打开/保存文件对话框）
@@ -12,13 +12,10 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import axios from 'axios';
-import { compare } from 'compare-versions';
 import type { IWindowManager } from '@appTypes/main/windowManager';
 import type { IAppConfigReader } from '@appTypes/infra/appConfig';
-import type { IUpdateInfo } from '@appTypes/infra/systemUtil';
 import { EFFECT_PACK_EXT, SUPPORTED_AUDIO_EXTS } from '@common/constant';
-import { IPC, UPDATE_SOURCES } from './common/constant';
+import { IPC } from './common/constant';
 
 /** Windows 登录项启动参数，用于识别开机自启 */
 const LAUNCHED_AT_LOGIN_ARG = '--launched-at-login';
@@ -158,10 +155,6 @@ class SystemUtil {
             if (win) {
                 win.webContents.session.clearCache?.();
             }
-        });
-
-        ipcMain.handle(IPC.CHECK_UPDATE, async () => {
-            return this.checkUpdate();
         });
     }
 
@@ -321,27 +314,6 @@ class SystemUtil {
             return { ...options, defaultPath: path.join(this.lastDialogDir, options.defaultPath) };
         }
         return options;
-    }
-
-    // ─── 内部方法 ───
-
-    private async checkUpdate(): Promise<IUpdateInfo> {
-        const currentVersion = app.getVersion();
-        const updateInfo: IUpdateInfo = { version: currentVersion };
-
-        for (const source of UPDATE_SOURCES) {
-            try {
-                const { data: rawInfo } = await axios.get(source, { timeout: 10000 });
-                if (rawInfo?.version && compare(rawInfo.version, currentVersion, '>')) {
-                    updateInfo.update = rawInfo;
-                    return updateInfo;
-                }
-            } catch {
-                // 当前源不可用，尝试下一个
-            }
-        }
-
-        return updateInfo;
     }
 }
 

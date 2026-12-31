@@ -59,10 +59,6 @@
         "nav_local": "本地",
         "nav_main": "主導航",
         "component_showcase": "元件展示 (Dev)",
-        "new_version_found": "發現新版本 (v{{version}})",
-        "skip_version": "不再提示此版本",
-        "go_download": "前往下載",
-        "download_link": "下載地址 {{index}}",
         "read_more": "閱讀更多"
     },
     "search": {
@@ -354,8 +350,6 @@
             "group_startup": "啟動與關閉",
             "group_appearance": "介面",
             "group_search_cache": "搜尋與快取",
-            "check_update_label": "啟動時檢查更新",
-            "check_update_desc": "應用啟動後自動檢測新版本",
             "close_behavior_label": "關閉按鈕行為",
             "close_behavior_desc": "點擊關閉時的操作方式",
             "exit_app": "退出應用",
@@ -561,9 +555,6 @@
         "about": {
             "title": "關於 MusicFree",
             "subtitle": "版本資訊與開源協議",
-            "check_update_btn": "檢查更新",
-            "check_update_failed": "檢查更新失敗，請稍後重試",
-            "already_latest_v2": "當前已是最新版本",
             "current_version_label": "當前版本",
             "official_site_link": "官方網站",
             "issues_link": "問題回報",

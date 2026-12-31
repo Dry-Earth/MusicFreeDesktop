@@ -15,13 +15,12 @@ import { clearSearchHistory, truncateSearchHistory } from '../../../common/searc
 /**
  * 常规设置
  *
- * 配置项：checkUpdate、closeBehavior、launchAtLogin、language、maxHistoryLength、
+ * 配置项：closeBehavior、launchAtLogin、language、maxHistoryLength、
  *         taskbarThumb、musicListHideColumns、reduceEffects、
  *         playMusic.caseSensitiveInSearch（歌单内搜索）、缓存
  */
 export function GeneralSection() {
     const { t } = useTranslation();
-    const [checkUpdate, setCheckUpdate] = useConfigValue('normal.checkUpdate');
     const [closeBehavior, setCloseBehavior] = useConfigValue('normal.closeBehavior');
     const [language, setLanguage] = useConfigValue('normal.language');
     const [maxHistory, setMaxHistory] = useConfigValue('normal.maxHistoryLength');
@@ -97,11 +96,6 @@ export function GeneralSection() {
                         }
                     />
                 )}
-                <SettingRow
-                    label={t('settings.general.check_update_label')}
-                    description={t('settings.general.check_update_desc')}
-                    control={<Toggle checked={checkUpdate ?? true} onChange={setCheckUpdate} />}
-                />
             </SettingsCard>
             <SettingsCard title={t('settings.general.group_appearance')}>
                 <SettingRow

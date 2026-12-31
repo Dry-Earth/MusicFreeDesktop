@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - 修复 macOS 桌面歌词的文字外圈有一层灰边和阴影的问题
 - 修复下载路径太长时，设置页的按钮被挤出卡片的问题
 
+### 移除
+
+- 移除了软件内置的更新检查和更新提示
+
 ### 安全
 
 - 插件不能再读写 MusicFree 自身的数据或调用内部功能
@@ -76,6 +80,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - The source label for local songs still appeared in Chinese when the app was set to English
 - Gray outline and shadow around desktop lyrics on macOS
 - Buttons in Settings pushed off the card by a long download path
+
+### Removed
+
+- Built-in update checks and update prompts
 
 ### Security
 

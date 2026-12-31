@@ -16,7 +16,6 @@ const defaultAppConfig: IAppConfig = {
     'playMusic.whenDeviceRemoved': 'play',
     'normal.taskbarThumb': 'window',
     'normal.closeBehavior': 'minimize',
-    'normal.checkUpdate': true,
     'normal.maxHistoryLength': 30,
     'download.defaultQuality': 'standard',
     'download.whenQualityMissing': 'lower',

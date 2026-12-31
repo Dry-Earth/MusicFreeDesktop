@@ -59,10 +59,6 @@
         "nav_local": "Local",
         "nav_main": "Main navigation",
         "component_showcase": "Component Showcase (Dev)",
-        "new_version_found": "New Version Found (v{{version}})",
-        "skip_version": "Don't remind me for this version",
-        "go_download": "Download",
-        "download_link": "Download {{index}}",
         "read_more": "Read more"
     },
     "search": {
@@ -355,8 +351,6 @@
             "group_startup": "Startup & Exit",
             "group_appearance": "Interface",
             "group_search_cache": "Search & Cache",
-            "check_update_label": "Check for updates on startup",
-            "check_update_desc": "Automatically detect new versions when app launches",
             "close_behavior_label": "Close button behavior",
             "close_behavior_desc": "Action when clicking close button",
             "exit_app": "Exit application",
@@ -562,9 +556,6 @@
         "about": {
             "title": "About MusicFree",
             "subtitle": "Version Info & Open Source License",
-            "check_update_btn": "Check for Update",
-            "check_update_failed": "Update check failed, please try again later",
-            "already_latest_v2": "Already up to date",
             "current_version_label": "Current Version",
             "official_site_link": "Official Website",
             "issues_link": "Report Issues",

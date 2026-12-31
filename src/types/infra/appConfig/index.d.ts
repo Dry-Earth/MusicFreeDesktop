@@ -31,7 +31,6 @@ interface _IAppConfig {
     '$schema-version': number;
     'normal.closeBehavior': 'exit_app' | 'minimize';
     'normal.maxHistoryLength': number;
-    'normal.checkUpdate': boolean;
     'normal.taskbarThumb': 'window' | 'artwork';
     'normal.musicListHideColumns': Array<'duration' | 'platform' | 'quality'>;
     /** [win10+] 使用自定义原生托盘菜单 */

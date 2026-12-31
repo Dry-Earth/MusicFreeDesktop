@@ -22,7 +22,6 @@ import TextModal from './TextModal';
 import SearchLyricModal from './SearchLyricModal';
 import ScanFolderModal from './ScanFolderModal';
 import ThemeDetailModal from './ThemeDetailModal';
-import UpdateModal from './UpdateModal';
 import BackupProgressModal from './BackupProgressModal';
 import LegacyMigrationModal from './LegacyMigrationModal';
 import EditMusicMetaModal from './EditMusicMetaModal';
@@ -45,7 +44,6 @@ export const modalRegistry = {
     SearchLyricModal,
     ScanFolderModal,
     ThemeDetailModal,
-    UpdateModal,
     BackupProgressModal,
     LegacyMigrationModal,
     EditMusicMetaModal,

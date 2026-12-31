@@ -4,7 +4,6 @@ export const IPC = {
     EXIT_APP: '@infra/system-util/exit-app',
     GET_CACHE_SIZE: '@infra/system-util/get-cache-size',
     CLEAR_CACHE: '@infra/system-util/clear-cache',
-    CHECK_UPDATE: '@infra/system-util/check-update',
     TAKE_OPENED_FILES: '@infra/system-util/take-opened-files',
     OPEN_FILES: '@infra/system-util/open-files',
 
@@ -28,19 +27,6 @@ export const IPC = {
     SHOW_OPEN_DIALOG: '@infra/system-util/show-open-dialog',
     SHOW_SAVE_DIALOG: '@infra/system-util/show-save-dialog',
 } as const;
-
-// ─── Update Sources ───
-
-/** 版本检查源列表（按优先级排列） */
-export const UPDATE_SOURCES = [
-    'http://musicfree.v1v.fun/version/desktop.json',
-    'https://gitee.com/maotoumao/MusicFreeDesktop/raw/master/release/version.json',
-    'https://cdn.jsdelivr.net/gh/maotoumao/MusicFreeDesktop@master/release/version.json',
-    'https://gh-proxy.org/https://raw.githubusercontent.com/maotoumao/MusicFreeDesktop/master/release/version.json',
-    'https://raw.githubusercontent.com/maotoumao/MusicFreeDesktop/master/release/version.json',
-    'https://hk.gh-proxy.org/https://raw.githubusercontent.com/maotoumao/MusicFreeDesktop/master/release/version.json',
-    'https://cdn.gh-proxy.org/https://raw.githubusercontent.com/maotoumao/MusicFreeDesktop/master/release/version.json',
-];
 
 /** contextBridge key */
 export const CONTEXT_BRIDGE_KEY = '@infra/system-util';

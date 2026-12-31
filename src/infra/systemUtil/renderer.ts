@@ -7,7 +7,6 @@
  *   - systemUtil.shell  — 系统 Shell 操作
  *   - systemUtil.dialog — 原生对话框
  */
-import type { IUpdateInfo } from '@appTypes/infra/systemUtil';
 import { CONTEXT_BRIDGE_KEY } from './common/constant';
 
 // ─── Preload Bridge ───
@@ -17,7 +16,6 @@ interface IMod {
         exitApp(): void;
         getCacheSize(): Promise<number>;
         clearCache(): void;
-        checkUpdate(): Promise<IUpdateInfo>;
         takeOpenedFiles(): Promise<string[]>;
         onOpenFiles(callback: (paths: string[]) => void): void;
     };
@@ -67,11 +65,6 @@ class SystemUtilRenderer {
     /** 清除浏览器缓存 */
     public clearCache(): void {
         mod.app.clearCache();
-    }
-
-    /** 检查应用更新 */
-    public checkUpdate(): Promise<IUpdateInfo> {
-        return mod.app.checkUpdate();
     }
 
     /** 订阅系统「打开方式」传入的文件，并取走订阅前暂存的文件 */

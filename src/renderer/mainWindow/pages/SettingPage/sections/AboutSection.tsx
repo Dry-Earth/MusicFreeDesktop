@@ -1,10 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsCard } from '../components/SettingsCard';
-import { Button } from '@renderer/mainWindow/components/ui/Button';
 import { A } from '@renderer/mainWindow/components/ui/A';
-import systemUtil from '@infra/systemUtil/renderer';
-import { showModal } from '@renderer/mainWindow/components/ui/Modal/modalManager';
 import wechatQR from '@assets/imgs/wechat_channel1.png';
 import { MonitorPlay, BookHeart } from 'lucide-react';
 import { GithubIcon, XIcon } from '../components/BrandIcons';
@@ -41,48 +38,11 @@ const SOCIAL_LINKS_DATA: {
 
 export function AboutSection() {
     const { t } = useTranslation();
-    const [updateStatus, setUpdateStatus] = useState<string>('');
-    const [checking, setChecking] = useState(false);
-
-    const handleCheckUpdate = useCallback(async () => {
-        setChecking(true);
-        setUpdateStatus('');
-        try {
-            const info = await systemUtil.checkUpdate();
-            if (info.update) {
-                showModal('UpdateModal', { updateInfo: info.update });
-            } else {
-                setUpdateStatus(t('settings.about.already_latest_v2'));
-            }
-        } catch {
-            setUpdateStatus(t('settings.about.check_update_failed'));
-        } finally {
-            setChecking(false);
-        }
-    }, []);
 
     return (
         <>
             {/* 关于 */}
-            <SettingsCard
-                title={t('settings.about.title')}
-                subtitle={t('settings.about.subtitle')}
-                action={
-                    <div className="p-setting__action-row">
-                        {updateStatus && (
-                            <span className="p-setting__action-hint">{updateStatus}</span>
-                        )}
-                        <Button
-                            variant="secondary"
-                            size="sm"
-                            loading={checking}
-                            onClick={handleCheckUpdate}
-                        >
-                            {t('settings.about.check_update_btn')}
-                        </Button>
-                    </div>
-                }
-            >
+            <SettingsCard title={t('settings.about.title')} subtitle={t('settings.about.subtitle')}>
                 <div className="p-setting__about-grid">
                     <div className="p-setting__about-column">
                         <InfoRow
