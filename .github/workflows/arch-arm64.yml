@@ -67,7 +67,7 @@ jobs:
                   set -euo pipefail
                   sudo mkdir -p /alarm/home/alarm/pkg
                   sudo cp packaging/arch/PKGBUILD /alarm/home/alarm/pkg/PKGBUILD
-                  sudo chown -R alarm:alarm /alarm/home/alarm/pkg
+                  sudo chroot /alarm chown -R alarm:alarm /home/alarm/pkg
                   sudo tee /alarm/build.sh >/dev/null <<'EOF'
                   #!/bin/bash
                   set -euo pipefail
