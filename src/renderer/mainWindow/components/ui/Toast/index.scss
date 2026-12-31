@@ -221,7 +221,7 @@
 @media (orientation: portrait) {
     .toast-container {
         top: calc(var(--size-mobile-topbar-h) + var(--space-2));
-        right: var(--space-4);
-        width: min(320px, calc(100vw - var(--space-8)));
+        right: var(--space-3);
+        width: min(320px, calc(100vw - var(--space-6)));
     }
 }

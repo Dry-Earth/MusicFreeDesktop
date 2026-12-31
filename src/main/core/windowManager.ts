@@ -101,7 +101,7 @@ const MAIN_MIN_HEIGHT = 480;
  * 窗口高 > 宽时按该宽度缩放页面，高分屏（手机原生分辨率面板）上也能呈现手机大小的排版，
  * 而不是把桌面尺寸整体缩小后挤成一团；横屏时恢复 100%
  */
-const PORTRAIT_TARGET_WIDTH = 400;
+const PORTRAIT_TARGET_WIDTH = 440;
 
 function applyPortraitZoom(win: BrowserWindow): void {
     if (win.isDestroyed()) return;

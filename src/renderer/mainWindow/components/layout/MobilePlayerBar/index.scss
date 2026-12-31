@@ -35,6 +35,12 @@
         cursor: pointer;
     }
 
+    &__cover.artwork {
+        // Artwork 内联 style 是 48，播放栏收窄后跟着缩一档
+        width: 42px !important;
+        height: 42px !important;
+    }
+
     &__info {
         flex: 1;
         min-width: 0;

@@ -14,7 +14,7 @@ import { ListFooter } from '../../ui/ListFooter';
 import type { RowInteractionDetail } from './index';
 import './mobileSongList.scss';
 
-const ROW_HEIGHT = 60;
+const ROW_HEIGHT = 56;
 const SCROLL_CONTAINER_SELECTOR = '.l-app-shell__content';
 
 export interface MobileSongListProps {
