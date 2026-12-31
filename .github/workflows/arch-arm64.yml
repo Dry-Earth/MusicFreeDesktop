@@ -59,6 +59,7 @@ jobs:
                   sudo tar -xzf /tmp/alarm.tar.gz -C /alarm
                   sudo cp --remove-destination "$(readlink -f /etc/resolv.conf)" /alarm/etc/resolv.conf
                   sudo mount --bind /proc /alarm/proc
+                  sudo mount --bind /alarm /alarm
                   sudo mount --bind /sys /alarm/sys
                   sudo mount --bind /dev /alarm/dev
                   sudo mkdir -p /alarm/var/cache/pacman/pkg
