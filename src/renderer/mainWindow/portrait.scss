@@ -3,8 +3,14 @@
 // ============================================================================
 //
 // 竖屏壳层组件（MobileTopBar / MobilePlayerBar / MobileTabBar / MobileSongList）有自己的样式文件；
-// 这里只覆盖桌面布局下页面共用的块，让它们适配窄窗口。
-// 页面样式随懒加载路由按需注入，选择器带上 .l-app-shell--portrait 提高优先级，避免加载顺序影响覆盖。
+// 这里把桌面布局的页面（随懒加载路由按需注入样式）改成手机 App 的单列形态：
+// 字号收一档、歌单网格两列、工具栏横向滚动、设置项上下排列、下载任务改卡片行等。
+// 选择器都带 .l-app-shell--portrait 提高优先级，避免路由样式后加载时覆盖。
+
+.l-app-shell--portrait {
+    --text-title-size: 20px;
+    --text-display-size: 24px;
+}
 
 .l-app-shell--portrait .l-app-shell__content--portrait {
     padding: 0 var(--space-4);
@@ -12,61 +18,445 @@
     scrollbar-gutter: auto;
 }
 
-// ── 页头：封面在上，信息在下 ──
+// ── 页面通用：顶部间距收窄，详情页页头压缩 ──
+
+.l-app-shell--portrait .p-recommend-sheets,
+.l-app-shell--portrait .p-toplist,
+.l-app-shell--portrait .p-search,
+.l-app-shell--portrait .p-local-music,
+.l-app-shell--portrait .p-recently-played,
+.l-app-shell--portrait .p-download,
+.l-app-shell--portrait .p-sheet,
+.l-app-shell--portrait .p-local-sheet,
+.l-app-shell--portrait .p-album,
+.l-app-shell--portrait .p-artist,
+.l-app-shell--portrait .p-toplist-detail {
+    padding-top: var(--space-2);
+}
+
+// ── TabBar：竖屏统一横向滚动，不再换行成多排 ──
+
+.l-app-shell--portrait .tab-bar .tab-bar__list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    gap: 20px;
+}
+
+.l-app-shell--portrait .tab-bar .tab-bar__tab {
+    font-size: var(--text-label-size);
+}
+
+// ── 歌单/专辑卡片网格：固定两列 ──
+
+.l-app-shell--portrait .media-grid__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.l-app-shell--portrait .media-card {
+    padding: var(--space-2);
+}
+
+.l-app-shell--portrait .media-card__cover-wrapper {
+    border-radius: var(--radius-control);
+}
+
+.l-app-shell--portrait .media-card__play-fab {
+    width: var(--size-control-sm);
+    height: var(--size-control-sm);
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.l-app-shell--portrait .media-card__info {
+    padding-top: var(--space-1-5);
+}
+
+// ── 歌单/专辑/作者详情页页头：横排小封面 + 紧凑信息 ──
 
 .l-app-shell--portrait .music-sheet-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
 
     &__cover .artwork {
         // Artwork 用内联 style 设宽高，这里强制缩成竖屏尺寸
-        width: 112px !important;
-        height: 112px !important;
-        border-radius: var(--radius-card);
+        width: 96px !important;
+        height: 96px !important;
     }
 
     &__title {
-        font-size: var(--text-title-size);
+        font-size: 18px;
+        line-height: 1.3;
+        margin-bottom: var(--space-1-5);
+    }
+
+    &__desc-wrap {
         margin-bottom: var(--space-2);
     }
 
     &__desc {
+        font-size: var(--text-caption-size);
+        line-height: 1.5;
         -webkit-line-clamp: 2;
+    }
+
+    &__desc-expand {
+        margin-top: var(--space-1);
+    }
+
+    &__meta {
+        font-size: var(--text-caption-size);
+        gap: var(--space-1-5);
+    }
+
+    &__source-badge {
+        bottom: var(--space-1);
+        right: var(--space-1);
     }
 }
 
-// ── 工具栏：换行，搜索框占满一行 ──
+.l-app-shell--portrait .p-artist-header {
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+
+    &__avatar.artwork {
+        width: 96px !important;
+        height: 96px !important;
+    }
+
+    &__cover-placeholder {
+        width: 32px;
+        height: 32px;
+    }
+
+    &__name {
+        font-size: 18px;
+        line-height: 1.3;
+        margin-bottom: var(--space-1-5);
+    }
+
+    &__desc-wrap {
+        margin-bottom: var(--space-2);
+    }
+
+    &__desc,
+    &__meta {
+        font-size: var(--text-caption-size);
+    }
+
+    &__source-badge {
+        bottom: var(--space-1);
+        right: var(--space-1);
+    }
+}
+
+.l-app-shell--portrait .p-artist__tabs {
+    margin-bottom: var(--space-2);
+}
+
+.l-app-shell--portrait .p-artist__album-grid {
+    margin-top: var(--space-3);
+}
+
+// ── 歌曲工具栏：操作按钮一行横向滚动，搜索框占满一行 ──
 
 .l-app-shell--portrait .song-toolbar {
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    padding: var(--space-3) 0;
-    margin-bottom: var(--space-1);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    margin-bottom: 0;
 
     &__left {
-        flex-wrap: wrap;
-        gap: var(--space-2);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: var(--space-1-5);
     }
 
     &__right {
-        flex: 1 1 100%;
+        flex: none;
+    }
+
+    &__search {
+        width: 100%;
+        height: var(--size-control-sm);
+    }
+}
+
+.l-app-shell--portrait .song-toolbar__left .btn,
+.l-app-shell--portrait .p-local-music__header .btn,
+.l-app-shell--portrait .p-download__header .btn,
+.l-app-shell--portrait .p-theme__title-row .btn,
+.l-app-shell--portrait .p-audio-effect__header .btn,
+.l-app-shell--portrait .p-plugin-manager__header-actions .btn {
+    flex-shrink: 0;
+    height: var(--size-control-sm);
+    padding: 0 10px;
+    gap: var(--space-1);
+    font-size: var(--text-caption-size);
+}
+
+// ── 热门歌单页 ──
+
+.l-app-shell--portrait .p-recommend-sheets {
+    &__tabs {
+        margin-top: var(--space-3);
+        margin-bottom: var(--space-4);
+    }
+
+    &__body {
+        gap: var(--space-4);
+    }
+
+    &__tag-filter-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: var(--space-1-5);
+    }
+
+    &__tag-filter-panel {
+        width: 100%;
+        max-height: 320px;
+        padding: var(--space-3);
+        gap: var(--space-3);
+    }
+}
+
+.l-app-shell--portrait .p-recommend-sheets__tag-filter-row > * {
+    flex-shrink: 0;
+}
+
+// ── 排行榜页 ──
+
+.l-app-shell--portrait .p-toplist {
+    &__tabs {
+        margin-top: var(--space-3);
+        margin-bottom: var(--space-4);
+    }
+
+    &__body {
+        gap: var(--space-4);
+    }
+
+    &__group-title {
+        font-size: var(--text-label-size);
+        margin-bottom: var(--space-2);
+    }
+
+    &__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+    }
+
+    &__card {
+        gap: var(--space-2);
+        padding: var(--space-2);
+        border-radius: var(--radius-control);
+    }
+
+    &__card-cover .artwork {
+        width: 32px;
+        height: 32px;
+    }
+
+    &__card-title {
+        font-size: var(--text-label-size);
+    }
+
+    &__card-preview {
+        padding-top: 0;
+        font-size: var(--text-overline-size);
+    }
+}
+
+// ── 搜索结果页 ──
+
+.l-app-shell--portrait .p-search {
+    &__header {
+        margin-bottom: var(--space-3);
+    }
+
+    &__title {
+        font-size: 18px;
+    }
+
+    &__filters {
+        margin-top: var(--space-3);
+        gap: var(--space-2);
+    }
+
+    &__plugins {
+        padding-top: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: var(--space-1-5);
+    }
+
+    &__artist-grid-inner {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4) var(--space-2);
+    }
+
+    &__artist-card {
+        padding: var(--space-1) 0;
+    }
+
+    &__artist-avatar.artwork {
+        width: 80px;
+        height: 80px;
+        margin-bottom: var(--space-2);
+    }
+
+    &__artist-name {
+        font-size: var(--text-label-size);
+    }
+
+    &__artist-fans {
+        font-size: var(--text-badge-size);
+    }
+}
+
+.l-app-shell--portrait .p-search__plugins > .chip {
+    flex-shrink: 0;
+}
+
+// ── 本地音乐页：master-detail 改为上下排列 ──
+
+.l-app-shell--portrait .p-local-music {
+    &__header {
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+    }
+
+    &__tab-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
     }
 
     &__search {
         width: 100%;
     }
+
+    &__split {
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+        gap: var(--space-2);
+    }
+
+    &__split-master {
+        width: 100%;
+        max-height: 30vh;
+        border-right: none;
+        border-bottom: 1px solid var(--color-border-subtle);
+        padding-right: 0;
+        padding-bottom: var(--space-2);
+    }
+
+    &__split-detail {
+        min-height: 160px;
+    }
+
+    &__folders {
+        max-height: none;
+        min-height: 0;
+    }
+
+    &__folder-songs {
+        padding-left: var(--space-3);
+        margin-left: var(--space-2);
+    }
 }
 
-// ── 网格：窄窗口下多放几列 ──
+// ── 最近播放页 ──
 
-.l-app-shell--portrait .media-grid__grid {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: var(--space-4);
+.l-app-shell--portrait .p-recently-played__toolbar {
+    margin-top: var(--space-1);
 }
 
-// ── 设置类页面（设置 / 主题 / 插件 / 音效）：滚动区右侧留白对齐内容区 padding ──
+// ── 下载管理页：表格改成卡片行 ──
+
+.l-app-shell--portrait .p-download {
+    &__header {
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+    }
+
+    &__tab-bar {
+        margin-bottom: var(--space-3);
+    }
+}
+
+.l-app-shell--portrait .p-download__table,
+.l-app-shell--portrait .p-download__table tbody {
+    display: block;
+    width: 100%;
+}
+
+.l-app-shell--portrait .p-download__header-row {
+    display: none;
+}
+
+.l-app-shell--portrait .p-download__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'title actions'
+        'artist size'
+        'status status';
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.l-app-shell--portrait .p-download__cell {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.l-app-shell--portrait .p-download__cell--title {
+    grid-area: title;
+    font-size: var(--text-body-size);
+}
+
+.l-app-shell--portrait .p-download__cell--artist {
+    grid-area: artist;
+    font-size: var(--text-caption-size);
+}
+
+.l-app-shell--portrait .p-download__cell--album {
+    display: none;
+}
+
+.l-app-shell--portrait .p-download__cell--size {
+    grid-area: size;
+    font-size: var(--text-caption-size);
+    text-align: right;
+}
+
+.l-app-shell--portrait .p-download__cell--status {
+    grid-area: status;
+    white-space: normal;
+}
+
+.l-app-shell--portrait .p-download__cell--actions {
+    grid-area: actions;
+    overflow: visible;
+    text-align: right;
+}
+
+// ── 设置 / 主题 / 插件 / 音效页：滚动区右侧留白对齐内容区 padding ──
 
 .l-app-shell--portrait .p-setting__body,
 .l-app-shell--portrait .p-theme__body,
@@ -76,16 +466,303 @@
     padding-right: var(--space-4);
 }
 
-.l-app-shell--portrait .p-setting__card {
-    padding: var(--space-4);
+// ── 设置页：设置项改为上下排列，控件占满宽度 ──
+
+.l-app-shell--portrait .p-setting {
+    &__header {
+        padding-top: var(--space-2);
+        gap: var(--space-3);
+    }
+
+    &__body {
+        padding-top: var(--space-3);
+        padding-bottom: var(--space-8);
+    }
+
+    &__content {
+        gap: var(--space-4);
+    }
+
+    &__card {
+        padding: var(--space-3);
+        border-radius: var(--radius-card);
+    }
+
+    &__card-header {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+    }
+
+    &__card-body {
+        gap: var(--space-4);
+    }
+
+    &__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+        align-items: start;
+    }
+
+    &__row-control {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    &__action-row {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    &__cache-row {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    &__shortcut-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+
+    &__shortcut-cell {
+        width: 100%;
+        min-width: 0;
+    }
+
+    &__path-picker {
+        width: 100%;
+    }
+
+    &__path-display {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__about-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
+    &__about-contact-body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+
+    &__about-wechat-banner {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    &__info-row {
+        font-size: var(--text-label-size);
+    }
 }
 
-.l-app-shell--portrait .p-setting__card-header {
-    flex-wrap: wrap;
+.l-app-shell--portrait .p-setting__row-control .input,
+.l-app-shell--portrait .p-setting__row-control .select,
+.l-app-shell--portrait .p-setting__row-control .select__trigger {
+    width: 100%;
+    min-width: 0;
+}
+
+// ── 主题广场页 ──
+
+.l-app-shell--portrait .p-theme {
+    &__header {
+        padding-top: var(--space-2);
+        gap: var(--space-3);
+    }
+
+    &__title-row {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    &__body {
+        padding-top: var(--space-3);
+        padding-bottom: var(--space-8);
+    }
+}
+
+.l-app-shell--portrait .local-themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
 }
 
-.l-app-shell--portrait .p-plugin-manager__header {
-    flex-wrap: wrap;
-    gap: var(--space-3);
+.l-app-shell--portrait .remote-themes {
+    gap: var(--space-4);
+
+    &__filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: var(--space-1-5);
+    }
+
+    &__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+    }
+}
+
+.l-app-shell--portrait .remote-themes__filter-bar > .chip {
+    flex-shrink: 0;
+}
+
+.l-app-shell--portrait .theme-card {
+    padding: var(--space-2);
+
+    &__preview {
+        height: 96px;
+        margin-bottom: var(--space-2);
+    }
+
+    &__name {
+        font-size: var(--text-label-size);
+    }
+
+    &__footer {
+        margin-top: var(--space-2);
+    }
+}
+
+// ── 插件管理页 ──
+
+.l-app-shell--portrait .p-plugin-manager {
+    &__header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--space-2);
+        padding-top: var(--space-2);
+        padding-bottom: var(--space-3);
+    }
+
+    &__title-group {
+        gap: var(--space-2);
+    }
+
+    &__header-actions {
+        flex-wrap: wrap;
+        gap: var(--space-1-5);
+    }
+
+    &__body {
+        padding-bottom: var(--space-8);
+    }
+
+    &__list {
+        gap: var(--space-2);
+    }
+
+    &__item {
+        padding: var(--space-3);
+    }
+
+    &__item-main {
+        gap: var(--space-2);
+    }
+
+    &__item-right {
+        gap: var(--space-2);
+    }
+
+    &__item-actions {
+        gap: var(--space-1-5);
+        margin-top: var(--space-2);
+        padding-left: 0;
+    }
+}
+
+// ── 音效页 ──
+
+.l-app-shell--portrait .p-audio-effect {
+    &__header {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        padding-top: var(--space-2);
+    }
+
+    &__body {
+        padding-top: var(--space-3);
+        padding-bottom: var(--space-8);
+    }
+
+    &__content {
+        gap: var(--space-3);
+    }
+
+    &__notice {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--text-caption-size);
+    }
+
+    &__card {
+        padding: var(--space-3);
+        border-radius: var(--radius-card);
+    }
+
+    &__card-header {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+    }
+
+    &__card-title {
+        font-size: 16px;
+    }
+
+    &__card-body {
+        gap: var(--space-3);
+    }
+
+    &__chips {
+        gap: var(--space-2) var(--space-1-5);
+    }
+
+    &__chip {
+        max-width: 140px;
+    }
+
+    &__eq {
+        gap: var(--space-2);
+        padding: var(--space-2);
+    }
+
+    &__curve {
+        height: 84px;
+    }
+
+    &__band {
+        gap: var(--space-1);
+    }
+
+    &__band-slider {
+        width: 100%;
+        height: 120px;
+    }
+
+    &__band-value,
+    &__band-caption {
+        font-size: var(--text-badge-size);
+    }
+
+    &__knobs {
+        gap: var(--space-4);
+    }
+
+    &__knob {
+        grid-template-columns: 84px minmax(0, 1fr) 40px;
+        gap: var(--space-2);
+    }
+
+    &__knob-label {
+        font-size: var(--text-label-size);
+    }
+
+    &__pack {
+        padding: var(--space-3);
+    }
 }

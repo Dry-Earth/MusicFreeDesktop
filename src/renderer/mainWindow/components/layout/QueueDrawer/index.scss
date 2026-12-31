@@ -366,3 +366,23 @@
     color: color-mix(in srgb, white 20%, transparent); // 设计稿 text-white/20
     margin-top: var(--space-1-5); // 6px
 }
+
+// ── 竖屏（手机布局）：抽屉夹在 MobileTopBar 与底部播放栏/标签栏之间 ──
+
+@media (orientation: portrait) {
+    .l-queue-drawer {
+        &.drawer {
+            top: var(--size-mobile-topbar-h);
+            bottom: calc(var(--size-mobile-player-h) + var(--size-mobile-tabbar-h));
+        }
+
+        &.is-over-fullscreen.drawer {
+            bottom: calc(var(--fullscreen-player-bar-h) + var(--space-2));
+        }
+
+        // 触屏没有 hover，删除按钮常显
+        .l-queue-drawer__item-remove {
+            opacity: 1;
+        }
+    }
+}

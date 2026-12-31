@@ -20,10 +20,19 @@
         }
 
         &.is-active {
+            background-color: var(--color-fill-brand-muted);
+
             .mobile-song-list__title {
                 color: var(--color-text-brand);
             }
         }
+    }
+
+    &__cover.artwork {
+        // Artwork 用内联 style 设宽高，这里统一收成 40px
+        flex-shrink: 0;
+        width: 40px !important;
+        height: 40px !important;
     }
 
     &__main {

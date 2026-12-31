@@ -9,6 +9,7 @@ import { isSameMedia } from '@common/mediaKey';
 import appConfig from '@infra/appConfig/renderer';
 import { useCurrentMusic } from '../../../core/trackPlayer/hooks';
 import trackPlayer from '../../../core/trackPlayer';
+import { Artwork } from '../../ui/Artwork';
 import { ListFooter } from '../../ui/ListFooter';
 import type { RowInteractionDetail } from './index';
 import './mobileSongList.scss';
@@ -129,6 +130,13 @@ export function MobileSongList({
                     onClick={() => handleTap(index)}
                     onContextMenu={(e) => handleMenu(index, e)}
                 >
+                    <Artwork
+                        src={item.artwork}
+                        alt={item.title}
+                        size="sm"
+                        rounded="sm"
+                        className="mobile-song-list__cover"
+                    />
                     <div className="mobile-song-list__main">
                         <span className="mobile-song-list__title">
                             {item.title || t('media.unknown_title')}

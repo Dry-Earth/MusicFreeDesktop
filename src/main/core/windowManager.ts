@@ -96,6 +96,23 @@ const FRAMELESS_ROUNDED_CORNERS = process.platform !== 'linux';
 const MAIN_MIN_WIDTH = 360;
 const MAIN_MIN_HEIGHT = 480;
 
+/**
+ * 竖屏（手机形态）页面的目标逻辑宽度：
+ * 窗口高 > 宽时按该宽度缩放页面，高分屏（手机原生分辨率面板）上也能呈现手机大小的排版，
+ * 而不是把桌面尺寸整体缩小后挤成一团；横屏时恢复 100%
+ */
+const PORTRAIT_TARGET_WIDTH = 400;
+
+function applyPortraitZoom(win: BrowserWindow): void {
+    if (win.isDestroyed()) return;
+    const [width, height] = win.getContentSize();
+    const zoom =
+        height > width && width > PORTRAIT_TARGET_WIDTH ? width / PORTRAIT_TARGET_WIDTH : 1;
+    if (Math.abs(win.webContents.getZoomFactor() - zoom) > 0.001) {
+        win.webContents.setZoomFactor(zoom);
+    }
+}
+
 // ─── 歌词窗口尺寸常量（与旧版保持一致） ───
 
 const LYRIC_MIN_WIDTH = 920;
@@ -379,10 +396,18 @@ class WindowManager implements IWindowManager {
         const initSize = appConfig.getConfigByKey('private.mainWindowSize');
         // 不超过主显示器工作区：小屏或高缩放下（如 1366×768、1080p@150%）默认尺寸会超出屏幕
         const { workAreaSize } = screen.getPrimaryDisplay();
+        // 竖屏显示器（手机形态面板）：默认占满工作区，页面按手机宽度缩放
+        const isPortraitDisplay = workAreaSize.height > workAreaSize.width;
+        const usePortraitBounds =
+            isPortraitDisplay && (!initSize || initSize.height > initSize.width);
 
         const mainWindow = new BrowserWindow({
-            height: Math.min(initSize?.height ?? 860, workAreaSize.height),
-            width: Math.min(initSize?.width ?? 1290, workAreaSize.width),
+            height: usePortraitBounds
+                ? workAreaSize.height
+                : Math.min(initSize?.height ?? 860, workAreaSize.height),
+            width: usePortraitBounds
+                ? workAreaSize.width
+                : Math.min(initSize?.width ?? 1290, workAreaSize.width),
             minHeight: MAIN_MIN_HEIGHT,
             minWidth: MAIN_MIN_WIDTH,
             show,
@@ -406,6 +431,15 @@ class WindowManager implements IWindowManager {
             });
         }, 300);
         mainWindow.on('resize', updateWindowSize);
+
+        // 竖屏缩放：窗口尺寸或加载状态变化时同步页面缩放比例
+        const syncPortraitZoom = () => applyPortraitZoom(mainWindow);
+        mainWindow.on('resize', syncPortraitZoom);
+        mainWindow.on('maximize', syncPortraitZoom);
+        mainWindow.on('unmaximize', syncPortraitZoom);
+        mainWindow.on('enter-full-screen', syncPortraitZoom);
+        mainWindow.on('leave-full-screen', syncPortraitZoom);
+        mainWindow.webContents.on('did-finish-load', syncPortraitZoom);
 
         // 加载主界面（首屏路由由 renderer 侧 React Router index route 处理）
         mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
