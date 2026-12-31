@@ -61,6 +61,8 @@ jobs:
                   sudo mount --bind /proc /alarm/proc
                   sudo mount --bind /sys /alarm/sys
                   sudo mount --bind /dev /alarm/dev
+                  sudo mkdir -p /alarm/var/cache/pacman/pkg
+                  sudo mount --bind /alarm/var/cache/pacman/pkg /alarm/var/cache/pacman/pkg
 
             - name: Build package in chroot
               run: |
