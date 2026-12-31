@@ -331,9 +331,13 @@ $scale-icon-2xl: 48px;
 
     // ── 2.14a 竖屏（手机布局）尺寸 ──
 
-    --size-mobile-topbar-h: 56px;
+    // 圆角屏四角安全边距：顶栏/底栏内容避开屏幕物理圆角
+    --size-mobile-safe-top: 12px;
+    --size-mobile-safe-bottom: 10px;
+
+    --size-mobile-topbar-h: calc(56px + var(--size-mobile-safe-top));
     --size-mobile-player-h: 60px;
-    --size-mobile-tabbar-h: 56px;
+    --size-mobile-tabbar-h: calc(56px + var(--size-mobile-safe-bottom));
 
     // ── 2.15 控件尺寸 (Control Sizes) ──
 

@@ -9,6 +9,8 @@
     bottom: 0;
     z-index: var(--z-player);
     height: var(--size-mobile-tabbar-h);
+    // 底部留出圆角屏安全边距，首尾标签避让屏幕圆角
+    padding-bottom: var(--size-mobile-safe-bottom);
     display: flex;
     align-items: stretch;
     background-color: var(--color-bg-player);
