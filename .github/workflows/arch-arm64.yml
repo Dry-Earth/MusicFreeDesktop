@@ -73,6 +73,8 @@ jobs:
                   sudo tee /alarm/build.sh >/dev/null <<'EOF'
                   #!/bin/bash
                   set -euo pipefail
+                  pacman-key --init
+                  pacman-key --populate archlinuxarm
                   pacman -Syu --noconfirm --needed base-devel curl zstd
                   su alarm -c 'cd ~/pkg && PKGEXT=.pkg.tar.zst makepkg -f --noconfirm'
                   EOF
