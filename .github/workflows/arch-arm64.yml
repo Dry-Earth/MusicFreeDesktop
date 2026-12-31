@@ -1,7 +1,7 @@
 name: Build Arch Linux ARM (aarch64) package
 
-# 在原生 ARM64 runner 上，用 Arch Linux ARM aarch64 rootfs chroot 重打包上游 linux-arm64 deb
-# 产出：musicfree-desktop-bin-<ver>-1-aarch64.pkg.tar.zst + MusicFree-<ver>-aarch64.AppImage
+# 在原生 ARM64 runner 上从本仓库源码编译，产出：
+# musicfree-desktop-bin-<ver>-1-aarch64.pkg.tar.zst + MusicFree-<ver>-aarch64.AppImage
 
 on:
     workflow_dispatch:
@@ -14,42 +14,72 @@ permissions:
     contents: write
 
 jobs:
-    resolve:
+    build:
         runs-on: ubuntu-24.04-arm
+        timeout-minutes: 60
         outputs:
-            version: ${{ steps.r.outputs.version }}
-            tag: ${{ steps.r.outputs.tag }}
-            deb_sha256: ${{ steps.r.outputs.deb_sha256 }}
+            version: ${{ steps.collect.outputs.version }}
+            deb_sha256: ${{ steps.collect.outputs.deb_sha256 }}
         steps:
-            - id: r
+            - uses: actions/checkout@v5
+
+            - name: Install system dependencies
+              run: sudo apt-get update && sudo apt-get install -y rpm
+
+            - uses: pnpm/action-setup@v5
+              with:
+                  version: 9
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            - run: pnpm run make
+
+            - name: Collect deb
+              id: collect
               run: |
                   set -euo pipefail
-                  TAG=$(curl -fsSL https://api.github.com/repos/maotoumao/MusicFreeDesktop/releases/latest | jq -r .tag_name)
-                  VER=${TAG#v}
-                  BASE="https://github.com/maotoumao/MusicFreeDesktop/releases/download/${TAG}"
-                  SHA=$(curl -fsSL "${BASE}/SHA256SUMS.txt" | awk -v f="MusicFree-${VER}-linux-arm64.deb" '$2==f {print $1}')
-                  [ -n "${SHA}" ] || { echo "no arm64 deb checksum for ${TAG}"; exit 1; }
-                  echo "version=${VER}" >> "$GITHUB_OUTPUT"
-                  echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+                  VERSION=$(node -p "require('./package.json').version")
+                  DEB_FILE=$(find ./out/make/deb/arm64/ -name "*.deb" | head -1)
+                  [ -n "${DEB_FILE}" ] || { echo "no deb produced"; exit 1; }
+                  mv "${DEB_FILE}" "MusicFree-${VERSION}-linux-arm64.deb"
+                  SHA=$(sha256sum "MusicFree-${VERSION}-linux-arm64.deb" | awk '{print $1}')
+                  echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
                   echo "deb_sha256=${SHA}" >> "$GITHUB_OUTPUT"
-                  echo "Upstream ${TAG}, arm64 deb sha256=${SHA}"
+                  echo "Built ${VERSION}, deb sha256=${SHA}"
+
+            - uses: actions/upload-artifact@v6
+              with:
+                  name: built-deb
+                  path: MusicFree-*-linux-arm64.deb
+                  if-no-files-found: error
 
     pkg:
-        needs: resolve
+        needs: build
         runs-on: ubuntu-24.04-arm
         steps:
             - uses: actions/checkout@v5
 
-            - name: Sync PKGBUILD version and checksum
+            - uses: actions/download-artifact@v5
+              with:
+                  name: built-deb
+                  path: deb
+
+            - name: Sync PKGBUILD version, source and checksum
               env:
-                  VER: ${{ needs.resolve.outputs.version }}
-                  SHA: ${{ needs.resolve.outputs.deb_sha256 }}
+                  VER: ${{ needs.build.outputs.version }}
+                  SHA: ${{ needs.build.outputs.deb_sha256 }}
               run: |
                   set -euo pipefail
                   f=packaging/arch/PKGBUILD
                   sed -i "s/^pkgver=.*/pkgver=${VER}/; s/^pkgrel=.*/pkgrel=1/" "$f"
+                  sed -i "s|^source=.*|source=('musicfree-desktop-bin-${VER}-aarch64.deb')|" "$f"
                   sed -i "s/^sha256sums=.*/sha256sums=('${SHA}')/" "$f"
-                  grep -E '^(pkgver|pkgrel|sha256sums)=' "$f"
+                  grep -E '^(pkgver|pkgrel|source|sha256sums)=' "$f"
 
             - name: Prepare Arch Linux ARM aarch64 rootfs
               run: |
@@ -63,10 +93,13 @@ jobs:
                   sudo mount --bind /dev /alarm/dev
 
             - name: Build package in chroot
+              env:
+                  VER: ${{ needs.build.outputs.version }}
               run: |
                   set -euo pipefail
                   sudo mkdir -p /alarm/home/alarm/pkg
                   sudo cp packaging/arch/PKGBUILD /alarm/home/alarm/pkg/PKGBUILD
+                  sudo cp "deb/MusicFree-${VER}-linux-arm64.deb" "/alarm/home/alarm/pkg/musicfree-desktop-bin-${VER}-aarch64.deb"
                   sudo chroot /alarm chown -R alarm:alarm /home/alarm/pkg
                   sudo tee /alarm/build.sh >/dev/null <<'EOF'
                   #!/bin/bash
@@ -76,13 +109,11 @@ jobs:
                   sed -i '/^CheckSpace/d' /etc/pacman.conf
                   pacman -Syu --noconfirm --needed fakeroot libarchive zstd curl
                   su alarm -c 'cd /home/alarm/pkg && PKGEXT=.pkg.tar.zst makepkg -f -d --noconfirm'
-                  ls -la /home/alarm/pkg
-                  find /home/alarm /root /tmp -name 'musicfree-desktop-bin-*.pkg.tar.*' -ls || true
                   EOF
                   sudo chmod +x /alarm/build.sh
                   sudo chroot /alarm /build.sh
-                  sudo cp /alarm/home/alarm/pkg/musicfree-desktop-bin-*.pkg.tar.zst .
-                  sudo chown "$(id -u):$(id -g)" ./musicfree-desktop-bin-*.pkg.tar.zst
+                  sudo sh -c 'cp /alarm/home/alarm/pkg/musicfree-desktop-bin-*.pkg.tar.zst .'
+                  sudo sh -c "chown $(id -u):$(id -g) ./musicfree-desktop-bin-*.pkg.tar.zst"
                   sha256sum ./*.pkg.tar.zst
 
             - uses: actions/upload-artifact@v6
@@ -92,20 +123,23 @@ jobs:
                   if-no-files-found: error
 
     appimage:
-        needs: resolve
+        needs: build
         runs-on: ubuntu-24.04-arm
         steps:
-            - name: Download and unpack upstream arm64 deb
+            - uses: actions/download-artifact@v5
+              with:
+                  name: built-deb
+                  path: deb
+
+            - name: Unpack built deb
               env:
-                  VER: ${{ needs.resolve.outputs.version }}
-                  TAG: ${{ needs.resolve.outputs.tag }}
-                  SHA: ${{ needs.resolve.outputs.deb_sha256 }}
+                  VER: ${{ needs.build.outputs.version }}
+                  SHA: ${{ needs.build.outputs.deb_sha256 }}
               run: |
                   set -euo pipefail
-                  curl -fsSLo mf.deb "https://github.com/maotoumao/MusicFreeDesktop/releases/download/${TAG}/MusicFree-${VER}-linux-arm64.deb"
-                  echo "${SHA}  mf.deb" | sha256sum -c -
+                  echo "${SHA}  deb/MusicFree-${VER}-linux-arm64.deb" | sha256sum -c -
                   mkdir root
-                  dpkg-deb -x mf.deb root
+                  dpkg-deb -x "deb/MusicFree-${VER}-linux-arm64.deb" root
 
             - name: Assemble AppDir
               run: |
@@ -126,7 +160,7 @@ jobs:
 
             - name: Build AppImage
               env:
-                  VER: ${{ needs.resolve.outputs.version }}
+                  VER: ${{ needs.build.outputs.version }}
               run: |
                   set -euo pipefail
                   curl -fsSLo appimagetool.AppImage \
@@ -145,7 +179,7 @@ jobs:
                   if-no-files-found: error
 
     release:
-        needs: [resolve, pkg, appimage]
+        needs: [build, pkg, appimage]
         runs-on: ubuntu-24.04-arm
         steps:
             - uses: actions/download-artifact@v5
@@ -156,14 +190,14 @@ jobs:
             - name: Publish GitHub Release
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  VER: ${{ needs.resolve.outputs.version }}
+                  VER: ${{ needs.build.outputs.version }}
               run: |
                   set -euo pipefail
                   TAG="arch-arm64-v${VER}"
                   gh release create "${TAG}" dist/* \
                     --repo "${GITHUB_REPOSITORY}" \
                     --title "MusicFree ${VER} (Arch Linux ARM aarch64)" \
-                    --notes "Repackaged from upstream https://github.com/maotoumao/MusicFreeDesktop/releases/tag/v${VER} (linux-arm64 deb).
+                    --notes "Built from source of this fork (includes portrait phone layout and performance optimizations).
 
                   - Arch Linux ARM aarch64: \`sudo pacman -U musicfree-desktop-bin-${VER}-1-aarch64.pkg.tar.zst\`
                   - Any aarch64 distro: \`chmod +x MusicFree-${VER}-aarch64.AppImage && ./MusicFree-${VER}-aarch64.AppImage\`" \
