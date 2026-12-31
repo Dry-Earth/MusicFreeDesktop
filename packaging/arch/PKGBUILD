@@ -1,0 +1,63 @@
+# Maintainer: Dry-Earth
+# 重新打包上游官方 linux-arm64 deb：内嵌 Electron 45 arm64，不依赖系统 electron45（ALARM 源里没有）
+
+pkgname=musicfree-desktop-bin
+_pkgname=MusicFree
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="插件化、定制化、无广告的免费音乐播放器"
+arch=('aarch64')
+url="https://musicfree.catcat.work/"
+license=('AGPL-3.0-only')
+provides=('musicfree-desktop')
+conflicts=('musicfree-desktop')
+options=('!strip' '!emptydirs' '!debug')
+depends=(
+    'gtk3'
+    'nss'
+    'libnotify'
+    'xdg-utils'
+    'at-spi2-core'
+    'libdrm'
+    'mesa'
+    'libxcb'
+    'libsecret'
+    'alsa-lib'
+    'glib2'
+)
+optdepends=(
+    'libayatana-appindicator: 系统托盘图标'
+    'gnome-keyring: safeStorage 加密存储 Cookie（GNOME）'
+    'kwallet: safeStorage 加密存储 Cookie（KDE）'
+    'trash-cli: 删除文件到回收站'
+    'gvfs: 删除文件到回收站（桌面环境）'
+)
+_ghurl="https://github.com/maotoumao/MusicFreeDesktop"
+_debfile="${pkgname}-${pkgver}-aarch64.deb"
+source=("${_debfile}::${_ghurl}/releases/download/v${pkgver}/${_pkgname}-${pkgver}-linux-arm64.deb")
+noextract=("${_debfile}")
+sha256sums=('5d6bf0cf2fdb2328197c8c405159c76d7448a17228fcda3c6f45fba34f6e8bb0')
+
+package() {
+    local _root="${srcdir}/deb-root"
+    rm -rf "${_root}"
+    mkdir -p "${_root}"
+    bsdtar -xf "${srcdir}/${_debfile}" -C "${_root}"
+    bsdtar -xf "${_root}"/data.tar.* -C "${_root}"
+
+    # 应用本体（自带 Electron 45 arm64 与 chrome-sandbox 4755）
+    install -d "${pkgdir}/usr/lib/musicfree-desktop"
+    cp -a "${_root}/usr/lib/musicfree-desktop/." "${pkgdir}/usr/lib/musicfree-desktop/"
+
+    # /usr/bin 启动器，指向应用目录（desktop 文件里 Exec=musicfree-desktop）
+    install -d "${pkgdir}/usr/bin"
+    ln -s ../lib/musicfree-desktop/MusicFree "${pkgdir}/usr/bin/musicfree-desktop"
+
+    # 桌面入口、图标、许可证
+    install -Dm644 "${_root}/usr/share/applications/musicfree-desktop.desktop" \
+        "${pkgdir}/usr/share/applications/musicfree-desktop.desktop"
+    install -Dm644 "${_root}/usr/share/pixmaps/musicfree-desktop.png" \
+        "${pkgdir}/usr/share/pixmaps/musicfree-desktop.png"
+    install -Dm644 "${_root}/usr/share/doc/musicfree-desktop/copyright" \
+        "${pkgdir}/usr/share/licenses/musicfree-desktop/LICENSE"
+}

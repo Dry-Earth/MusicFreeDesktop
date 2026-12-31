@@ -1,0 +1,46 @@
+// ============================================================================
+// MobileTabBar — 竖屏（手机布局）底部标签栏样式
+// ============================================================================
+
+.l-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-player);
+    height: var(--size-mobile-tabbar-h);
+    display: flex;
+    align-items: stretch;
+    background-color: var(--color-bg-player);
+    border-top: 1px solid var(--color-border-default);
+
+    &__item {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: color var(--duration-fast) var(--ease-standard);
+
+        &:hover {
+            color: var(--color-text-primary);
+        }
+
+        &.is-active {
+            color: var(--color-text-brand);
+        }
+    }
+
+    &__label {
+        max-width: 100%;
+        font-size: var(--text-badge-size);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

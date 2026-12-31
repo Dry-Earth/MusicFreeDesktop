@@ -38,6 +38,8 @@ import formatDuration from '@common/formatDuration';
 import appConfig from '@infra/appConfig/renderer';
 import trackPlayer from '../../../core/trackPlayer';
 import { useSongTableSort, type SongTableSortStorageKey } from './useSongTableSort';
+import { useIsPortrait } from '../../../hooks/useIsPortrait';
+import { MobileSongList } from './MobileSongList';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Types
@@ -334,6 +336,7 @@ export function SongTable({
 }: SongTableProps) {
     const { t, i18n } = useTranslation();
     const currentMusic = useCurrentMusic();
+    const isPortrait = useIsPortrait();
     const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
     const virtuosoRef = useRef<TableVirtuosoHandle>(null);
 
@@ -952,6 +955,24 @@ export function SongTable({
                 isEmpty={requestStatus === RequestStatus.Done}
                 emptyTitle={t('media.no_songs')}
                 onRetry={onRetry}
+            />
+        );
+    }
+
+    // ── 竖屏：换成手机样式的单行列表 ──
+    if (isPortrait) {
+        return (
+            <MobileSongList
+                data={sortedData}
+                enableLoadMore={enableLoadMore}
+                loadMoreStatus={loadMoreStatus}
+                onLoadMore={onLoadMore}
+                onLoadMoreRetry={onLoadMoreRetry}
+                doubleClickBehavior={doubleClickBehavior}
+                onRowDoubleClick={externalOnRowDoubleClick}
+                onRowContextMenu={externalOnRowContextMenu}
+                showActiveIndicator={showActiveIndicator}
+                className={className}
             />
         );
     }

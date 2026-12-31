@@ -329,6 +329,12 @@ $scale-icon-2xl: 48px;
     --size-modal-w-sm: 400px;
     --size-topbar-h: 64px;
 
+    // ── 2.14a 竖屏（手机布局）尺寸 ──
+
+    --size-mobile-topbar-h: 56px;
+    --size-mobile-player-h: 60px;
+    --size-mobile-tabbar-h: 56px;
+
     // ── 2.15 控件尺寸 (Control Sizes) ──
 
     --size-control-sm: 32px;

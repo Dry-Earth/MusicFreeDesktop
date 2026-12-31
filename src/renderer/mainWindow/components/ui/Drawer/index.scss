@@ -83,3 +83,13 @@
         padding: 0 20px 20px;
     }
 }
+
+// ── 竖屏（手机比例窗口）：抽屉占满宽度 ──
+
+@media (orientation: portrait) {
+    .drawer {
+        width: 100vw;
+        border-left: none;
+        border-radius: 0;
+    }
+}

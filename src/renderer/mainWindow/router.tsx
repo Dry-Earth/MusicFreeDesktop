@@ -1,24 +1,14 @@
+import type { ComponentType } from 'react';
 import { createHashRouter, Navigate } from 'react-router';
 import App from './App';
+import NotFoundPage from './pages/NotFoundPage';
 import { localPlaylistRoute, RoutePaths } from './routes';
 import { DEFAULT_FAVORITE_PLAYLIST_ID } from '@infra/playlist/common/constant';
 
-import SearchPage from './pages/SearchPage';
-import ToplistPage from './pages/ToplistPage';
-import ToplistDetailPage from './pages/ToplistDetailPage';
-import RecommendPlaylistsPage from './pages/RecommendPlaylistsPage';
-import LocalPlaylistPage from './pages/LocalPlaylistPage';
-import PlaylistPage from './pages/PlaylistPage';
-import AlbumPage from './pages/AlbumPage';
-import ArtistPage from './pages/ArtistPage';
-import LocalMusicPage from './pages/LocalMusicPage';
-import DownloadPage from './pages/DownloadPage';
-import RecentlyPlayedPage from './pages/RecentlyPlayedPage';
-import PluginManagerPage from './pages/PluginManagerPage';
-import SettingPage from './pages/SettingPage';
-import ThemePage from './pages/ThemePage';
-import AudioEffectPage from './pages/AudioEffectPage';
-import NotFoundPage from './pages/NotFoundPage';
+// 页面按路由懒加载，首屏只加载当前页面和布局，减少启动时的脚本解析和内存占用
+function lazyPage(loader: () => Promise<{ default: ComponentType }>) {
+    return async () => ({ Component: (await loader()).default });
+}
 
 const router = createHashRouter([
     {
@@ -34,71 +24,71 @@ const router = createHashRouter([
             // ── 搜索 ──
             {
                 path: `${RoutePaths.Search}/:query`,
-                Component: SearchPage,
+                lazy: lazyPage(() => import('./pages/SearchPage')),
             },
 
             // ── 在线 ──
             {
                 path: RoutePaths.Toplist,
-                Component: ToplistPage,
+                lazy: lazyPage(() => import('./pages/ToplistPage')),
             },
             {
                 path: `${RoutePaths.ToplistDetail}/:platform`,
-                Component: ToplistDetailPage,
+                lazy: lazyPage(() => import('./pages/ToplistDetailPage')),
             },
             {
                 path: RoutePaths.RecommendPlaylists,
-                Component: RecommendPlaylistsPage,
+                lazy: lazyPage(() => import('./pages/RecommendPlaylistsPage')),
             },
 
             // ── 详情页 ──
             {
                 path: `${RoutePaths.LocalPlaylist}/:id`,
-                Component: LocalPlaylistPage,
+                lazy: lazyPage(() => import('./pages/LocalPlaylistPage')),
             },
             {
                 path: `${RoutePaths.Playlist}/:platform/:id`,
-                Component: PlaylistPage,
+                lazy: lazyPage(() => import('./pages/PlaylistPage')),
             },
             {
                 path: `${RoutePaths.Album}/:platform/:id`,
-                Component: AlbumPage,
+                lazy: lazyPage(() => import('./pages/AlbumPage')),
             },
             {
                 path: `${RoutePaths.Artist}/:platform/:id`,
-                Component: ArtistPage,
+                lazy: lazyPage(() => import('./pages/ArtistPage')),
             },
 
             // ── 本地 ──
             {
                 path: RoutePaths.LocalMusic,
-                Component: LocalMusicPage,
+                lazy: lazyPage(() => import('./pages/LocalMusicPage')),
             },
             {
                 path: RoutePaths.Download,
-                Component: DownloadPage,
+                lazy: lazyPage(() => import('./pages/DownloadPage')),
             },
             {
                 path: RoutePaths.RecentlyPlayed,
-                Component: RecentlyPlayedPage,
+                lazy: lazyPage(() => import('./pages/RecentlyPlayedPage')),
             },
 
             // ── 工具 ──
             {
                 path: RoutePaths.PluginManager,
-                Component: PluginManagerPage,
+                lazy: lazyPage(() => import('./pages/PluginManagerPage')),
             },
             {
                 path: RoutePaths.Setting,
-                Component: SettingPage,
+                lazy: lazyPage(() => import('./pages/SettingPage')),
             },
             {
                 path: RoutePaths.Theme,
-                Component: ThemePage,
+                lazy: lazyPage(() => import('./pages/ThemePage')),
             },
             {
                 path: RoutePaths.AudioEffect,
-                Component: AudioEffectPage,
+                lazy: lazyPage(() => import('./pages/AudioEffectPage')),
             },
             // ── 开发工具（仅 dev 模式） ──
             ...(__DEV__

@@ -89,9 +89,12 @@ const FRAMELESS_ROUNDED_CORNERS = process.platform !== 'linux';
 
 // ─── 主窗口尺寸常量 ───
 
-/** 主窗口最小尺寸：宽度受播放栏控件限制，低于 1080 时右侧按钮被挤出 */
-const MAIN_MIN_WIDTH = 1080;
-const MAIN_MIN_HEIGHT = 600;
+/**
+ * 主窗口最小尺寸：窗口高 > 宽时切换为竖屏手机布局（底部播放栏可自适应）；
+ * 横屏时宽度低于 1080 播放栏右侧按钮会被挤出
+ */
+const MAIN_MIN_WIDTH = 360;
+const MAIN_MIN_HEIGHT = 480;
 
 // ─── 歌词窗口尺寸常量（与旧版保持一致） ───
 
@@ -388,6 +391,7 @@ class WindowManager implements IWindowManager {
                 nodeIntegration: false,
                 webSecurity: false,
                 sandbox: false,
+                spellcheck: false,
             },
             ...windowChrome.getMainWindowChromeOptions(),
             icon: nativeImage.createFromPath(getLogoPath()),

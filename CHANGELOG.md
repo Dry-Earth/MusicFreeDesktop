@@ -14,11 +14,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### 新增
 
+- 支持竖屏窗口下使用手机样式的界面，横屏仍是桌面布局
 - 支持在音效设置里调高音量（[#780](https://github.com/maotoumao/MusicFree/discussions/780)）
 - 支持在 Windows 11 任务栏显示歌词和切歌（[#527](https://github.com/maotoumao/MusicFreeDesktop/issues/527)）
 
 ### 变更
 
+- 页面改为按需加载，启动更快、内存占用更低
 - 装的插件多时，MusicFree 启动更快了
 - 插件卡死不再拖住整个软件，插件不可用时可以在插件列表里看到原因
 - 推荐歌单的「默认」分类单独列出，选了其他分类也能切回来
@@ -55,11 +57,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Added
 
+- Phone-style interface when the window is taller than it is wide
 - You can now boost the volume in Sound Effects ([#780](https://github.com/maotoumao/MusicFree/discussions/780))
 - View lyrics and switch tracks from the Windows 11 taskbar ([#527](https://github.com/maotoumao/MusicFreeDesktop/issues/527))
 
 ### Changed
 
+- Pages now load on demand, so startup is faster and memory usage is lower
 - MusicFree starts faster when you have lots of plugins installed
 - A stalled plugin no longer freezes the app. The plugin list shows why a plugin is unavailable
 - Recommended playlists now have a separate Default category you can always switch back to

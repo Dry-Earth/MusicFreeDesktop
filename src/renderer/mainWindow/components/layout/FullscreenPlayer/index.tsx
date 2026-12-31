@@ -33,6 +33,7 @@ import './index.scss';
 import './lyricKaraoke.scss';
 import './panelLayout.scss';
 import './playbackBar.scss';
+import './portrait.scss';
 
 // ─── 动画配置 ───
 

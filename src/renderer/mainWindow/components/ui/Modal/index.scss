@@ -140,3 +140,16 @@
     flex-shrink: 0;
     border-top: 1px solid var(--color-border-default);
 }
+
+// ── 竖屏（手机比例窗口）：面板宽度收进窗口内 ──
+
+@media (orientation: portrait) {
+    .modal {
+        &--sm,
+        &--md,
+        &--lg {
+            width: calc(100vw - var(--space-8));
+            max-width: 100%;
+        }
+    }
+}

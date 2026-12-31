@@ -1,0 +1,91 @@
+// ============================================================================
+// Portrait — 竖屏（手机布局）页面样式适配
+// ============================================================================
+//
+// 竖屏壳层组件（MobileTopBar / MobilePlayerBar / MobileTabBar / MobileSongList）有自己的样式文件；
+// 这里只覆盖桌面布局下页面共用的块，让它们适配窄窗口。
+// 页面样式随懒加载路由按需注入，选择器带上 .l-app-shell--portrait 提高优先级，避免加载顺序影响覆盖。
+
+.l-app-shell--portrait .l-app-shell__content--portrait {
+    padding: 0 var(--space-4);
+    margin-bottom: calc(var(--size-mobile-player-h) + var(--size-mobile-tabbar-h));
+    scrollbar-gutter: auto;
+}
+
+// ── 页头：封面在上，信息在下 ──
+
+.l-app-shell--portrait .music-sheet-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+
+    &__cover .artwork {
+        // Artwork 用内联 style 设宽高，这里强制缩成竖屏尺寸
+        width: 112px !important;
+        height: 112px !important;
+        border-radius: var(--radius-card);
+    }
+
+    &__title {
+        font-size: var(--text-title-size);
+        margin-bottom: var(--space-2);
+    }
+
+    &__desc {
+        -webkit-line-clamp: 2;
+    }
+}
+
+// ── 工具栏：换行，搜索框占满一行 ──
+
+.l-app-shell--portrait .song-toolbar {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    margin-bottom: var(--space-1);
+
+    &__left {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    &__right {
+        flex: 1 1 100%;
+    }
+
+    &__search {
+        width: 100%;
+    }
+}
+
+// ── 网格：窄窗口下多放几列 ──
+
+.l-app-shell--portrait .media-grid__grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--space-4);
+}
+
+// ── 设置类页面（设置 / 主题 / 插件 / 音效）：滚动区右侧留白对齐内容区 padding ──
+
+.l-app-shell--portrait .p-setting__body,
+.l-app-shell--portrait .p-theme__body,
+.l-app-shell--portrait .p-plugin-manager__body,
+.l-app-shell--portrait .p-audio-effect__body {
+    margin-right: calc(var(--space-4) * -1);
+    padding-right: var(--space-4);
+}
+
+.l-app-shell--portrait .p-setting__card {
+    padding: var(--space-4);
+}
+
+.l-app-shell--portrait .p-setting__card-header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.l-app-shell--portrait .p-plugin-manager__header {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}

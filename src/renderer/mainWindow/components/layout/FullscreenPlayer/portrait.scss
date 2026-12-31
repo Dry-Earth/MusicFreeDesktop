@@ -1,0 +1,81 @@
+// ============================================================================
+// FullscreenPlayer — 竖屏（手机比例窗口）布局
+// ============================================================================
+//
+// 本文件在 index.scss / panelLayout.scss / playbackBar.scss 之后引入，同名规则直接覆盖：
+// 封面在上、歌词/评论在下，底栏贴底占满宽度。
+
+@media (orientation: portrait) {
+    .l-fullscreen-player {
+        --fullscreen-player-bar-row-h: 52px;
+        --fullscreen-player-bar-h: calc(24px + var(--fullscreen-player-bar-row-h));
+        --fullscreen-player-content-w: 100%;
+
+        &__header {
+            padding: var(--space-2) var(--space-4);
+        }
+
+        &__header--mac {
+            padding: var(--space-2) var(--space-4);
+        }
+
+        // Linux 的系统窗口按钮（titleBarOverlay）占用的左右宽度
+        &__header--linux {
+            padding: var(--space-2)
+                max(
+                    var(--space-4),
+                    calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))
+                )
+                var(--space-2) max(var(--space-4), calc(env(titlebar-area-x, 0px) + var(--space-2)));
+        }
+
+        &__body {
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            width: 100%;
+            max-height: none;
+            margin-block: 0;
+            padding: 0 var(--space-5);
+            row-gap: var(--space-4);
+        }
+
+        &__artwork-wrapper {
+            width: min(72vw, 34vh, 320px);
+            margin: 0 auto;
+        }
+
+        &__artwork {
+            border-radius: var(--radius-panel);
+        }
+
+        &__right {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            padding: 0;
+        }
+
+        &__song-info {
+            margin-bottom: var(--space-2);
+            text-align: center;
+        }
+
+        &__song-title {
+            font-size: var(--text-title-size);
+            margin-bottom: var(--space-1);
+            -webkit-line-clamp: 1;
+        }
+
+        &__song-artist {
+            font-size: var(--text-label-size);
+            -webkit-line-clamp: 1;
+        }
+
+        &__bar {
+            width: 100%;
+            padding: 0 var(--space-4);
+            margin-bottom: var(--space-3);
+        }
+    }
+}
