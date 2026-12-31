@@ -74,7 +74,7 @@ jobs:
                   pacman-key --init
                   pacman-key --populate archlinuxarm
                   sed -i '/^CheckSpace/d' /etc/pacman.conf
-                  pacman -Sy --noconfirm --needed fakeroot libarchive zstd curl
+                  pacman -Syu --noconfirm --needed fakeroot libarchive zstd curl
                   su alarm -c 'cd ~/pkg && PKGEXT=.pkg.tar.zst makepkg -f --noconfirm'
                   EOF
                   sudo chmod +x /alarm/build.sh
