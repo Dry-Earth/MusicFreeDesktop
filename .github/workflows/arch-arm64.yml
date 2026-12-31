@@ -75,7 +75,9 @@ jobs:
                   pacman-key --populate archlinuxarm
                   sed -i '/^CheckSpace/d' /etc/pacman.conf
                   pacman -Syu --noconfirm --needed fakeroot libarchive zstd curl
-                  su alarm -c 'cd ~/pkg && PKGEXT=.pkg.tar.zst makepkg -f -d --noconfirm'
+                  su alarm -c 'cd /home/alarm/pkg && PKGEXT=.pkg.tar.zst makepkg -f -d --noconfirm'
+                  ls -la /home/alarm/pkg
+                  find /home/alarm /root /tmp -name 'musicfree-desktop-bin-*.pkg.tar.*' -ls || true
                   EOF
                   sudo chmod +x /alarm/build.sh
                   sudo chroot /alarm /build.sh
