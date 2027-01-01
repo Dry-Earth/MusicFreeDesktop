@@ -6,12 +6,13 @@
 
 import { useState, useCallback, useEffect, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useMatch } from 'react-router';
-import { ChevronLeft, Search, X } from 'lucide-react';
+import { useNavigate, useMatch, useLocation } from 'react-router';
+import { ChevronLeft, Menu, Search, X } from 'lucide-react';
 import { cn } from '@common/cn';
 import { searchRoute, RoutePaths } from '../../../routes';
 import { addSearchHistory } from '../../../common/searchHistory';
 import { WindowControls } from '../WindowControls';
+import { openMobileDrawer } from '../MobileNavDrawer/mobileDrawerState';
 import './index.scss';
 
 const IS_WIN = window.globalContext.platform === 'win32';
@@ -19,6 +20,8 @@ const IS_WIN = window.globalContext.platform === 'win32';
 export default function MobileTopBar() {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const isHome = pathname === '/' || pathname === `/${RoutePaths.Home}`;
     const [searchValue, setSearchValue] = useState('');
     const [canGoBack, setCanGoBack] = useState(false);
 
@@ -61,15 +64,27 @@ export default function MobileTopBar() {
         <header className={cn('l-mobile-topbar', IS_WIN && 'l-mobile-topbar--win')}>
             <div className="l-mobile-topbar__drag-region" />
 
-            <button
-                className="l-mobile-topbar__back"
-                type="button"
-                title={t('app.nav_back')}
-                disabled={!canGoBack}
-                onClick={() => navigation.back()}
-            >
-                <ChevronLeft size={20} />
-            </button>
+            {isHome ? (
+                <button
+                    className="l-mobile-topbar__menu"
+                    type="button"
+                    title={t('app.nav_main')}
+                    aria-label={t('app.nav_main')}
+                    onClick={openMobileDrawer}
+                >
+                    <Menu size={20} />
+                </button>
+            ) : (
+                <button
+                    className="l-mobile-topbar__back"
+                    type="button"
+                    title={t('app.nav_back')}
+                    disabled={!canGoBack}
+                    onClick={() => navigation.back()}
+                >
+                    <ChevronLeft size={20} />
+                </button>
+            )}
 
             <div className="l-mobile-topbar__search">
                 <Search size={16} className="l-mobile-topbar__search-icon" />

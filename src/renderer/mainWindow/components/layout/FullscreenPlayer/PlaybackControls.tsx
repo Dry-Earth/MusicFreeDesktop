@@ -25,6 +25,7 @@ import {
 } from '@renderer/mainWindow/core/trackPlayer/hooks';
 import { REPEAT_MODE_MAP } from '@renderer/common/repeatModeMap';
 import { useProgressDrag } from '@renderer/mainWindow/hooks/useProgressDrag';
+import { useIsPortrait } from '@renderer/mainWindow/hooks/useIsPortrait';
 import { FavoriteButton } from '../../business/FavoriteButton';
 import { DownloadButton } from '../../business/DownloadButton';
 import { ProgressBar } from '../../ui/ProgressBar';
@@ -88,6 +89,21 @@ const FullscreenTime = memo(function FullscreenTime() {
     );
 });
 
+const FullscreenPosition = memo(function FullscreenPosition() {
+    const dragTime = useAtomValue(dragTimeAtom);
+    const { currentTime } = useProgress();
+    return (
+        <span className="l-fullscreen-player__mobile-time">
+            {formatDuration(dragTime ?? currentTime)}
+        </span>
+    );
+});
+
+const FullscreenDuration = memo(function FullscreenDuration() {
+    const { duration } = useProgress();
+    return <span className="l-fullscreen-player__mobile-time">{formatDuration(duration)}</span>;
+});
+
 // ─── PlaybackControls ───
 
 const PlaybackControls = memo(function PlaybackControls() {
@@ -95,9 +111,105 @@ const PlaybackControls = memo(function PlaybackControls() {
     const currentMusic = useCurrentMusic();
     const playerState = usePlayerState();
     const repeatMode = useRepeatMode();
+    const isPortrait = useIsPortrait();
 
     const isPlaying = playerState === PlayerState.Playing;
     const { Icon: RepeatIcon, tipKey: repeatTipKey } = REPEAT_MODE_MAP[repeatMode];
+
+    if (isPortrait) {
+        return (
+            <div className="l-fullscreen-player__bar l-fullscreen-player__bar--mobile">
+                <div className="l-fullscreen-player__mobile-actions">
+                    <div className="l-fullscreen-player__mobile-actions-left">
+                        {currentMusic && (
+                            <>
+                                <FavoriteButton musicItem={currentMusic} size="md" />
+                                <DownloadButton musicItem={currentMusic} size="md" />
+                                <button
+                                    className="l-fullscreen-player__ctrl-btn"
+                                    type="button"
+                                    title={t('playlist.add_to_sheet_menu')}
+                                    aria-label={t('playlist.add_to_sheet_menu')}
+                                    onClick={() =>
+                                        showModal('AddMusicToPlaylistModal', {
+                                            musicItems: [currentMusic],
+                                        })
+                                    }
+                                >
+                                    <FolderPlus size={20} />
+                                </button>
+                            </>
+                        )}
+                    </div>
+                    <div className="l-fullscreen-player__mobile-actions-right">
+                        <AudioEffectPopover owner="fullscreen" />
+                        <QualityPopover />
+                        <SpeedPopover />
+                        <VolumePopover />
+                    </div>
+                </div>
+
+                <div className="l-fullscreen-player__mobile-progress">
+                    <FullscreenPosition />
+                    <FullscreenProgressBar />
+                    <FullscreenDuration />
+                </div>
+
+                <div className="l-fullscreen-player__mobile-controls">
+                    <button
+                        className="l-fullscreen-player__ctrl-btn l-fullscreen-player__ctrl-btn--side"
+                        type="button"
+                        title={t(repeatTipKey)}
+                        aria-label={t(repeatTipKey)}
+                        onClick={() => trackPlayer.toggleRepeatMode()}
+                    >
+                        <RepeatIcon size={22} />
+                    </button>
+                    <button
+                        className="l-fullscreen-player__ctrl-btn"
+                        type="button"
+                        title={t('playback.previous')}
+                        aria-label={t('playback.previous')}
+                        onClick={() => trackPlayer.skipToPrev()}
+                    >
+                        <SkipBack size={28} fill="currentColor" />
+                    </button>
+                    <button
+                        className="l-fullscreen-player__ctrl-btn l-fullscreen-player__ctrl-btn--play"
+                        type="button"
+                        title={isPlaying ? t('playback.pause') : t('playback.play')}
+                        aria-label={isPlaying ? t('playback.pause') : t('playback.play')}
+                        onClick={() => trackPlayer.togglePlayPause()}
+                    >
+                        {isPlaying ? (
+                            <Pause size={28} fill="currentColor" />
+                        ) : (
+                            <Play size={28} fill="currentColor" style={{ marginLeft: 3 }} />
+                        )}
+                    </button>
+                    <button
+                        className="l-fullscreen-player__ctrl-btn"
+                        type="button"
+                        title={t('playback.next')}
+                        aria-label={t('playback.next')}
+                        onClick={() => trackPlayer.skipToNext()}
+                    >
+                        <SkipForward size={28} fill="currentColor" />
+                    </button>
+                    <button
+                        className="l-fullscreen-player__ctrl-btn l-fullscreen-player__ctrl-btn--side"
+                        data-click-outside-ignore
+                        type="button"
+                        title={t('playback.show_queue')}
+                        aria-label={t('playback.show_queue')}
+                        onClick={toggleQueueDrawer}
+                    >
+                        <ListMusic size={22} />
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="l-fullscreen-player__bar">

@@ -7,6 +7,8 @@
 
 /** 静态路由路径（无动态参数） */
 export const RoutePaths = {
+    /** 竖屏首页 */
+    Home: 'home',
     /** 排行榜 */
     Toplist: 'toplist',
     /** 排行榜详情 — 需 :platform */

@@ -2,8 +2,8 @@
 // MobilePlayerBar — 竖屏（手机布局）底部迷你播放栏
 // ============================================================================
 
-import { memo } from 'react';
-import { SkipForward, Play, Pause, ListMusic } from 'lucide-react';
+import { memo, type CSSProperties } from 'react';
+import { Play, Pause, ListMusic } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '@common/constant';
 import trackPlayer from '@renderer/mainWindow/core/trackPlayer';
@@ -50,12 +50,39 @@ const MobileProgress = memo(function MobileProgress() {
     );
 });
 
+/** 环绕播放键的进度环，单独订阅 progress */
+const MobilePlayButton = memo(function MobilePlayButton() {
+    const { t } = useTranslation();
+    const playerState = usePlayerState();
+    const progress = useProgress();
+    const isPlaying = playerState === PlayerState.Playing;
+    const percent = progress.duration
+        ? Math.min(100, Math.max(0, (progress.currentTime / progress.duration) * 100))
+        : 0;
+
+    return (
+        <button
+            className="l-mobile-player-bar__btn l-mobile-player-bar__btn--play"
+            type="button"
+            title={isPlaying ? t('playback.pause') : t('playback.play')}
+            aria-label={isPlaying ? t('playback.pause') : t('playback.play')}
+            style={{ '--mobile-play-progress': `${percent}%` } as CSSProperties}
+            onClick={() => trackPlayer.togglePlayPause()}
+        >
+            <span className="l-mobile-player-bar__play-inner">
+                {isPlaying ? (
+                    <Pause size={16} fill="currentColor" />
+                ) : (
+                    <Play size={16} fill="currentColor" style={{ marginLeft: 2 }} />
+                )}
+            </span>
+        </button>
+    );
+});
+
 export default function MobilePlayerBar() {
     const { t } = useTranslation();
     const currentMusic = useCurrentMusic();
-    const playerState = usePlayerState();
-
-    const isPlaying = playerState === PlayerState.Playing;
     const hasMusic = currentMusic != null;
 
     return (
@@ -81,26 +108,7 @@ export default function MobilePlayerBar() {
                         </span>
                     </div>
                 )}
-                <button
-                    className="l-mobile-player-bar__btn l-mobile-player-bar__btn--play"
-                    type="button"
-                    title={isPlaying ? t('playback.pause') : t('playback.play')}
-                    onClick={() => trackPlayer.togglePlayPause()}
-                >
-                    {isPlaying ? (
-                        <Pause size={18} fill="currentColor" />
-                    ) : (
-                        <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
-                    )}
-                </button>
-                <button
-                    className="l-mobile-player-bar__btn"
-                    type="button"
-                    title={t('playback.next')}
-                    onClick={() => trackPlayer.skipToNext()}
-                >
-                    <SkipForward size={18} fill="currentColor" />
-                </button>
+                <MobilePlayButton />
                 <button
                     className="l-mobile-player-bar__btn"
                     type="button"

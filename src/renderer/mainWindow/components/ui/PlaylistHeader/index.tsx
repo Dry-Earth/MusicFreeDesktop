@@ -4,6 +4,7 @@ import { cn } from '@common/cn';
 import { sourceLabel } from '@common/sourceLabel';
 import { Artwork } from '../Artwork';
 import { showModal } from '../Modal/modalManager';
+import { useIsPortrait } from '../../../hooks/useIsPortrait';
 import './index.scss';
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -49,6 +50,7 @@ export function PlaylistHeader({
     className,
 }: PlaylistHeaderProps) {
     const { t } = useTranslation();
+    const isPortrait = useIsPortrait();
     const { artwork, title, description, artist, platform, worksNum } = playlist;
 
     // ── 描述溢出检测 ──
@@ -99,6 +101,50 @@ export function PlaylistHeader({
               ]
             : [item],
     );
+
+    if (isPortrait) {
+        return (
+            <div className={cn('music-sheet-header', 'music-sheet-header--mobile', className)}>
+                <div className="music-sheet-header__hero">
+                    <div className="music-sheet-header__cover">
+                        <Artwork src={artwork} size="md" rounded="lg" fallback={placeholderIcon} />
+                        {!hideSourceBadge && platform && (
+                            <span className="music-sheet-header__source-badge">
+                                {sourceLabel(platform, t)}
+                            </span>
+                        )}
+                    </div>
+                    <div className="music-sheet-header__hero-info">
+                        <h1 className="music-sheet-header__title">
+                            {title || t('media.unknown_title')}
+                        </h1>
+                        {metaRendered.length > 0 && (
+                            <div className="music-sheet-header__meta">{metaRendered}</div>
+                        )}
+                    </div>
+                </div>
+
+                {description && (
+                    <div className="music-sheet-header__desc-wrap">
+                        <p ref={descRef} className="music-sheet-header__desc">
+                            {description}
+                        </p>
+                        {descOverflow && (
+                            <button
+                                type="button"
+                                className="music-sheet-header__desc-expand"
+                                onClick={handleReadMore}
+                            >
+                                {t('app.read_more')}
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                {actions && <div className="music-sheet-header__actions">{actions}</div>}
+            </div>
+        );
+    }
 
     return (
         <div className={cn('music-sheet-header', className)}>

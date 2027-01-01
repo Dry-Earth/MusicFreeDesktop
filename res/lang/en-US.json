@@ -49,6 +49,7 @@
     },
     "app": {
         "nav_back": "Back",
+        "nav_home": "Home",
         "nav_forward": "Forward",
         "minimize": "Minimize",
         "maximize": "Maximize",

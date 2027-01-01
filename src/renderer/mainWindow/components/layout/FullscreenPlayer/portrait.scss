@@ -3,18 +3,26 @@
 // ============================================================================
 //
 // 本文件在 index.scss / panelLayout.scss / playbackBar.scss 之后引入，同名规则直接覆盖：
-// 封面在上、歌词/评论在下，底栏贴底占满宽度。
+// 顶部返回 + 歌曲信息，中间封面 + 歌词/评论，底部操作行 + 进度 + 播放控制。
 
 @media (orientation: portrait) {
     .l-fullscreen-player {
-        --fullscreen-player-bar-row-h: 52px;
-        --fullscreen-player-bar-h: calc(24px + var(--fullscreen-player-bar-row-h));
+        --fullscreen-player-bar-row-h: 56px;
+        --fullscreen-player-bar-h: 144px;
         --fullscreen-player-content-w: 100%;
 
         &__header {
             // 圆角屏顶部安全边距：关闭/返回按钮避开屏幕圆角
             padding: calc(var(--space-2) + var(--size-mobile-safe-top)) var(--space-4)
                 var(--space-2);
+        }
+
+        &__header--portrait {
+            gap: var(--space-3);
+        }
+
+        &__header--portrait-win {
+            padding-right: calc(3 * 46px + var(--space-2));
         }
 
         &__header--mac {
@@ -32,6 +40,38 @@
                 var(--space-2) max(var(--space-4), calc(env(titlebar-area-x, 0px) + var(--space-2)));
         }
 
+        &__header-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-0-5);
+            text-align: center;
+        }
+
+        &__header-title {
+            max-width: 100%;
+            font-size: var(--text-body-size);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text-primary);
+            line-height: 1.35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        &__header-artist {
+            max-width: 100%;
+            font-size: var(--text-caption-size);
+            color: var(--color-text-secondary);
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         &__body {
             flex-direction: column;
             align-items: stretch;
@@ -39,17 +79,17 @@
             width: 100%;
             max-height: none;
             margin-block: 0;
-            padding: 0 var(--space-3);
-            row-gap: var(--space-2);
+            padding: 0 var(--space-4);
+            row-gap: var(--space-3);
         }
 
         &__artwork-wrapper {
-            width: min(70vw, 30vh, 300px);
+            width: min(64vw, 34vh, 280px);
             margin: 0 auto;
         }
 
         &__artwork {
-            border-radius: var(--radius-panel);
+            border-radius: var(--radius-card);
         }
 
         &__right {
@@ -60,26 +100,113 @@
         }
 
         &__song-info {
-            margin-bottom: var(--space-2);
-            text-align: center;
+            display: none;
         }
 
-        &__song-title {
-            font-size: 18px;
-            margin-bottom: var(--space-0-5);
-            -webkit-line-clamp: 1;
+        &__tab-row {
+            margin-bottom: 0;
         }
 
-        &__song-artist {
-            font-size: var(--text-label-size);
-            -webkit-line-clamp: 1;
-        }
+        // ── 底栏：操作行 / 进度行 / 播放控制行 ──
 
-        &__bar {
+        &__bar--mobile {
             width: 100%;
-            padding: 0 var(--space-3);
+            padding: 0 var(--space-4);
             // 底部让出圆角屏安全边距，两侧按钮避开屏幕圆角
-            margin-bottom: calc(var(--space-2) + var(--size-mobile-safe-bottom));
+            margin: 0 0 calc(var(--space-2) + var(--size-mobile-safe-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        &__mobile-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            min-height: 36px;
+        }
+
+        &__mobile-actions-left,
+        &__mobile-actions-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            min-width: 0;
+        }
+
+        &__mobile-actions .favorite-btn,
+        &__mobile-actions .download-btn {
+            width: 34px;
+            height: 34px;
+            padding: 7px;
+            border-radius: var(--radius-pill);
+        }
+
+        &__mobile-actions-right .l-player-bar__ctrl-btn,
+        &__mobile-actions-right .favorite-btn,
+        &__mobile-actions-right .download-btn {
+            width: 34px;
+            height: 34px;
+        }
+
+        &__bar--mobile .l-fullscreen-player__ctrl-btn {
+            width: 36px;
+            height: 36px;
+        }
+
+        &__bar--mobile .l-fullscreen-player__ctrl-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &__bar--mobile .l-fullscreen-player__ctrl-btn--play {
+            width: 56px;
+            height: 56px;
+            background-color: var(--color-fill-neutral);
+        }
+
+        &__bar--mobile .l-fullscreen-player__ctrl-btn--play svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        &__bar--mobile .l-player-bar__popover-anchor {
+            margin-left: 0;
+        }
+
+        &__mobile-progress {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        &__mobile-progress .l-fullscreen-player__bar-progress {
+            flex: 1;
+            min-width: 0;
+        }
+
+        &__mobile-time {
+            flex-shrink: 0;
+            min-width: 32px;
+            font-size: var(--text-overline-size);
+            color: var(--color-text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        &__mobile-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--fullscreen-player-bar-row-h);
+        }
+
+        &__mobile-controls .l-fullscreen-player__ctrl-btn--side {
+            color: var(--color-text-secondary);
+        }
+
+        &__mobile-controls .l-fullscreen-player__ctrl-btn--play {
+            color: var(--color-text-primary);
         }
     }
 }

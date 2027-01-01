@@ -30,7 +30,8 @@
         z-index: -1;
     }
 
-    &__back {
+    &__back,
+    &__menu {
         -webkit-app-region: no-drag;
         flex-shrink: 0;
         width: var(--size-control-md);

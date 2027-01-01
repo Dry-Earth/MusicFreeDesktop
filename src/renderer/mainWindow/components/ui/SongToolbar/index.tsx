@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
-import { Play, Search } from 'lucide-react';
+import { Play, PlayCircle, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@common/cn';
 import { Button } from '../Button';
 import { Input } from '../Input';
+import { useIsPortrait } from '../../../hooks/useIsPortrait';
 import './index.scss';
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -58,7 +59,53 @@ export function SongToolbar({
     className,
 }: SongToolbarProps) {
     const { t } = useTranslation();
+    const isPortrait = useIsPortrait();
     const resolvedPlayAllLabel = playAllLabel ?? t('playback.play_all');
+
+    const searchNode = searchPlaceholder ? (
+        <Input
+            className="song-toolbar__search"
+            prefix={<Search size={14} />}
+            placeholder={searchPlaceholder}
+            value={searchValue}
+            onChange={onSearchChange ? (e) => onSearchChange(e.target.value) : undefined}
+            allowClear
+            onClear={() => onSearchChange?.('')}
+            disabled={disabled}
+        />
+    ) : null;
+
+    if (isPortrait) {
+        return (
+            <div
+                className={cn(
+                    'song-toolbar',
+                    'song-toolbar--mobile',
+                    disabled && 'is-disabled',
+                    className,
+                )}
+            >
+                {(!hidePlayAll || children) && (
+                    <div className="song-toolbar__left">
+                        {!hidePlayAll && (
+                            <button
+                                type="button"
+                                className="song-toolbar__play-all"
+                                onClick={onPlayAll}
+                                disabled={disabled}
+                            >
+                                <PlayCircle size={24} />
+                                <span>{resolvedPlayAllLabel}</span>
+                            </button>
+                        )}
+                        {children && <div className="song-toolbar__extras">{children}</div>}
+                    </div>
+                )}
+                {searchPlaceholder && <div className="song-toolbar__right">{searchNode}</div>}
+            </div>
+        );
+    }
+
     return (
         <div className={cn('song-toolbar', disabled && 'is-disabled', className)}>
             {/* ── 左侧操作区 ── */}
@@ -78,22 +125,7 @@ export function SongToolbar({
             </div>
 
             {/* ── 右侧搜索 ── */}
-            {searchPlaceholder && (
-                <div className="song-toolbar__right">
-                    <Input
-                        className="song-toolbar__search"
-                        prefix={<Search size={14} />}
-                        placeholder={searchPlaceholder}
-                        value={searchValue}
-                        onChange={
-                            onSearchChange ? (e) => onSearchChange(e.target.value) : undefined
-                        }
-                        allowClear
-                        onClear={() => onSearchChange?.('')}
-                        disabled={disabled}
-                    />
-                </div>
-            )}
+            {searchPlaceholder && <div className="song-toolbar__right">{searchNode}</div>}
         </div>
     );
 }

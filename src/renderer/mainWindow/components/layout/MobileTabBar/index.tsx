@@ -4,10 +4,9 @@
 
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { Compass, Heart, FolderOpen, History, Settings, type LucideIcon } from 'lucide-react';
+import { Home, FolderOpen, History, Settings, type LucideIcon } from 'lucide-react';
 import { cn } from '@common/cn';
-import { DEFAULT_FAVORITE_PLAYLIST_ID } from '@infra/playlist/common/constant';
-import { localPlaylistRoute, RoutePaths } from '../../../routes';
+import { RoutePaths } from '../../../routes';
 import './index.scss';
 
 interface TabItem {
@@ -25,18 +24,11 @@ export default function MobileTabBar() {
 
     const tabs: TabItem[] = [
         {
-            key: 'recommend',
-            label: t('playlist.recommend'),
-            icon: Compass,
-            path: `/${RoutePaths.RecommendPlaylists}`,
-            match: (p) => p.startsWith(`/${RoutePaths.RecommendPlaylists}`),
-        },
-        {
-            key: 'favorite',
-            label: t('media.default_favorite_sheet_name'),
-            icon: Heart,
-            path: localPlaylistRoute(DEFAULT_FAVORITE_PLAYLIST_ID),
-            match: (p) => p === localPlaylistRoute(DEFAULT_FAVORITE_PLAYLIST_ID),
+            key: 'home',
+            label: t('app.nav_home'),
+            icon: Home,
+            path: `/${RoutePaths.Home}`,
+            match: (p) => p === '/' || p.startsWith(`/${RoutePaths.Home}`),
         },
         {
             key: 'local',
@@ -70,7 +62,9 @@ export default function MobileTabBar() {
                         key={key}
                         type="button"
                         className={cn('l-mobile-tabbar__item', isActive && 'is-active')}
-                        onClick={() => navigate(path)}
+                        onClick={() => {
+                            if (!isActive) navigate(path);
+                        }}
                     >
                         <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
                         <span className="l-mobile-tabbar__label">{label}</span>

@@ -24,6 +24,7 @@ import { useCommentPluginHash } from './useMusicComments';
 import { modalStackAtom } from '../../ui/Modal/modalManager';
 import { contextMenuAtom } from '../../ui/ContextMenu/contextMenuManager';
 import { WindowControls } from '../WindowControls';
+import { useIsPortrait } from '../../../hooks/useIsPortrait';
 import { queueDrawerOpenAtom, closeQueueDrawer } from '../QueueDrawer/queueDrawerState';
 import {
     audioEffectPopoverOwnerAtom,
@@ -54,6 +55,7 @@ const HEADER_PLATFORM_CLASS =
           : undefined;
 /** 非 Windows 的收起图标缩小一档，与原生窗口按钮的分量相称 */
 const COLLAPSE_ICON_SIZE = PLATFORM === 'win32' ? 32 : 28;
+const IS_WIN = PLATFORM === 'win32';
 
 /**
  * FullscreenPlayer — 布局组件
@@ -65,6 +67,7 @@ const FullscreenPlayer = memo(function FullscreenPlayer() {
     const open = useAtomValue(fullscreenPlayerOpenAtom);
     const currentMusic = useCurrentMusic();
     const { t } = useTranslation();
+    const isPortrait = useIsPortrait();
 
     // 歌词设置状态
     const [settingsOpen, setSettingsOpen] = useState(false);
@@ -206,7 +209,14 @@ const FullscreenPlayer = memo(function FullscreenPlayer() {
                     </div>
 
                     {/* ── Header ── */}
-                    <div className={cn('l-fullscreen-player__header', HEADER_PLATFORM_CLASS)}>
+                    <div
+                        className={cn(
+                            'l-fullscreen-player__header',
+                            isPortrait && 'l-fullscreen-player__header--portrait',
+                            isPortrait && IS_WIN && 'l-fullscreen-player__header--portrait-win',
+                            HEADER_PLATFORM_CLASS,
+                        )}
+                    >
                         <button
                             type="button"
                             className="l-fullscreen-player__close-btn"
@@ -216,6 +226,16 @@ const FullscreenPlayer = memo(function FullscreenPlayer() {
                         >
                             <ChevronDown size={COLLAPSE_ICON_SIZE} />
                         </button>
+                        {isPortrait && (
+                            <div className="l-fullscreen-player__header-info">
+                                <div className="l-fullscreen-player__header-title">
+                                    {currentMusic?.title ?? t('playback.not_playing')}
+                                </div>
+                                <div className="l-fullscreen-player__header-artist">
+                                    {currentMusic?.artist}
+                                </div>
+                            </div>
+                        )}
                         <WindowControls />
                     </div>
 

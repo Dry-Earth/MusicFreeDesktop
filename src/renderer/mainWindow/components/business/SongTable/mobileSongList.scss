@@ -9,8 +9,8 @@
         display: flex;
         align-items: center;
         gap: var(--space-2);
-        height: 56px;
-        padding: 0 var(--space-1) 0 var(--space-2);
+        height: 60px;
+        padding: 0 var(--space-1);
         border-bottom: 1px solid var(--color-border-subtle);
         cursor: pointer;
         transition: background-color var(--duration-fast) var(--ease-standard);
@@ -20,19 +20,24 @@
         }
 
         &.is-active {
-            background-color: var(--color-fill-brand-muted);
-
+            .mobile-song-list__index,
             .mobile-song-list__title {
                 color: var(--color-text-brand);
             }
         }
     }
 
-    &__cover.artwork {
-        // Artwork 用内联 style 设宽高，这里统一收成 36px
+    &__index {
         flex-shrink: 0;
-        width: 36px !important;
-        height: 36px !important;
+        width: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-label-size);
+        font-style: italic;
+        font-weight: var(--font-weight-medium);
+        color: var(--color-text-secondary);
+        text-align: center;
     }
 
     &__main {
@@ -40,14 +45,37 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: var(--space-0-5);
+        gap: var(--space-1);
+    }
+
+    &__title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1-5);
+        min-width: 0;
     }
 
     &__title {
+        flex: 0 1 auto;
+        min-width: 0;
         font-size: var(--text-body-size);
         font-weight: var(--font-weight-medium);
         color: var(--color-text-primary);
-        line-height: 1.375;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__source {
+        flex-shrink: 0;
+        max-width: 72px;
+        padding: 1px var(--space-1-5);
+        border-radius: var(--radius-badge);
+        background-color: var(--color-fill-subtle);
+        font-size: var(--text-badge-size);
+        color: var(--color-text-secondary);
+        line-height: 1.4;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;

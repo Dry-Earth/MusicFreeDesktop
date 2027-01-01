@@ -49,6 +49,7 @@
     },
     "app": {
         "nav_back": "后退",
+        "nav_home": "首页",
         "nav_forward": "前进",
         "minimize": "最小化",
         "maximize": "最大化",

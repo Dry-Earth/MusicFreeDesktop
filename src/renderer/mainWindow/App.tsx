@@ -33,6 +33,7 @@ import PlayerBar from './components/layout/PlayerBar';
 import MobileTopBar from './components/layout/MobileTopBar';
 import MobilePlayerBar from './components/layout/MobilePlayerBar';
 import MobileTabBar from './components/layout/MobileTabBar';
+import MobileNavDrawer from './components/layout/MobileNavDrawer';
 import { fullscreenPlayerOpenAtom } from './components/layout/FullscreenPlayer/fullscreenPlayerState';
 import { queueDrawerOpenAtom } from './components/layout/QueueDrawer/queueDrawerState';
 import { ToastContainer } from './components/ui/Toast';
@@ -100,6 +101,7 @@ export default function App() {
                     </main>
                     <MobilePlayerBar />
                     <MobileTabBar />
+                    <MobileNavDrawer />
                 </>
             ) : (
                 <>

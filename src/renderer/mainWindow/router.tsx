@@ -2,8 +2,7 @@ import type { ComponentType } from 'react';
 import { createHashRouter, Navigate } from 'react-router';
 import App from './App';
 import NotFoundPage from './pages/NotFoundPage';
-import { localPlaylistRoute, RoutePaths } from './routes';
-import { DEFAULT_FAVORITE_PLAYLIST_ID } from '@infra/playlist/common/constant';
+import { RoutePaths } from './routes';
 
 // 页面按路由懒加载，首屏只加载当前页面和布局，减少启动时的脚本解析和内存占用
 function lazyPage(loader: () => Promise<{ default: ComponentType }>) {
@@ -15,10 +14,14 @@ const router = createHashRouter([
         path: '/',
         Component: App,
         children: [
-            // ── 首屏：跳转到「我喜欢」歌单 ──
+            // ── 首屏：竖屏进首页，横屏由首页跳转到「我喜欢」歌单 ──
             {
                 index: true,
-                element: <Navigate to={localPlaylistRoute(DEFAULT_FAVORITE_PLAYLIST_ID)} replace />,
+                element: <Navigate to={`/${RoutePaths.Home}`} replace />,
+            },
+            {
+                path: RoutePaths.Home,
+                lazy: lazyPage(() => import('./pages/HomePage')),
             },
 
             // ── 搜索 ──

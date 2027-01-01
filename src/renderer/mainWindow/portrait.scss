@@ -78,50 +78,7 @@
     font-size: var(--text-overline-size);
 }
 
-// ── 歌单/专辑/作者详情页页头：横排小封面 + 紧凑信息 ──
-
-.l-app-shell--portrait .music-sheet-header {
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-
-    &__cover .artwork {
-        // Artwork 用内联 style 设宽高，这里强制缩成竖屏尺寸
-        width: 80px !important;
-        height: 80px !important;
-    }
-
-    &__title {
-        font-size: 17px;
-        line-height: 1.3;
-        margin-bottom: var(--space-1);
-    }
-
-    &__desc-wrap {
-        margin-bottom: var(--space-1);
-    }
-
-    &__desc {
-        font-size: var(--text-caption-size);
-        line-height: 1.45;
-        -webkit-line-clamp: 2;
-    }
-
-    &__desc-expand {
-        margin-top: var(--space-0-5);
-        font-size: var(--text-overline-size);
-    }
-
-    &__meta {
-        font-size: var(--text-caption-size);
-        gap: var(--space-1-5);
-    }
-
-    &__source-badge {
-        bottom: var(--space-1);
-        right: var(--space-1);
-        font-size: var(--text-badge-size);
-    }
-}
+// ── 歌单/专辑/作者详情页移动页头由 PlaylistHeader 自带竖屏结构 ──
 
 .l-app-shell--portrait .p-artist-header {
     gap: var(--space-3);
@@ -167,33 +124,8 @@
     margin-top: var(--space-3);
 }
 
-// ── 歌曲工具栏：操作按钮一行横向滚动，搜索框占满一行 ──
+// ── 歌曲工具栏：手机样式由 SongToolbar 自带竖屏结构 ──
 
-.l-app-shell--portrait .song-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-1-5);
-    padding: var(--space-1-5) 0;
-    margin-bottom: 0;
-
-    &__left {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        gap: var(--space-1-5);
-    }
-
-    &__right {
-        flex: none;
-    }
-
-    &__search {
-        width: 100%;
-        height: var(--size-control-sm);
-    }
-}
-
-.l-app-shell--portrait .song-toolbar__left .btn,
 .l-app-shell--portrait .p-local-music__header .btn,
 .l-app-shell--portrait .p-download__header .btn,
 .l-app-shell--portrait .p-theme__title-row .btn,

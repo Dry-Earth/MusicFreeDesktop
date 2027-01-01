@@ -1,20 +1,19 @@
 import { useCallback, useMemo, useRef, type MouseEvent as ReactMouseEvent } from 'react';
 import { Virtuoso } from 'react-virtuoso';
-import { MoreHorizontal } from 'lucide-react';
+import { AudioLines, MoreHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@common/cn';
 import { RequestStatus } from '@common/constant';
-import formatDuration from '@common/formatDuration';
+import { sourceLabel } from '@common/sourceLabel';
 import { isSameMedia } from '@common/mediaKey';
 import appConfig from '@infra/appConfig/renderer';
 import { useCurrentMusic } from '../../../core/trackPlayer/hooks';
 import trackPlayer from '../../../core/trackPlayer';
-import { Artwork } from '../../ui/Artwork';
 import { ListFooter } from '../../ui/ListFooter';
 import type { RowInteractionDetail } from './index';
 import './mobileSongList.scss';
 
-const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 60;
 const SCROLL_CONTAINER_SELECTOR = '.l-app-shell__content';
 
 export interface MobileSongListProps {
@@ -121,8 +120,8 @@ export function MobileSongList({
                 ? isSameMedia(item, currentMusicRef.current)
                 : false;
             const meta = [item.artist || t('media.unknown_artist')];
-            if (item.duration) {
-                meta.push(formatDuration(item.duration));
+            if (item.album) {
+                meta.push(item.album);
             }
             return (
                 <div
@@ -130,18 +129,21 @@ export function MobileSongList({
                     onClick={() => handleTap(index)}
                     onContextMenu={(e) => handleMenu(index, e)}
                 >
-                    <Artwork
-                        src={item.artwork}
-                        alt={item.title}
-                        size="sm"
-                        rounded="sm"
-                        className="mobile-song-list__cover"
-                    />
+                    <span className="mobile-song-list__index">
+                        {isActive ? <AudioLines size={16} /> : index + 1}
+                    </span>
                     <div className="mobile-song-list__main">
-                        <span className="mobile-song-list__title">
-                            {item.title || t('media.unknown_title')}
-                        </span>
-                        <span className="mobile-song-list__meta">{meta.join(' · ')}</span>
+                        <div className="mobile-song-list__title-row">
+                            <span className="mobile-song-list__title">
+                                {item.title || t('media.unknown_title')}
+                            </span>
+                            {item.platform && (
+                                <span className="mobile-song-list__source">
+                                    {sourceLabel(item.platform, t)}
+                                </span>
+                            )}
+                        </div>
+                        <span className="mobile-song-list__meta">{meta.join(' - ')}</span>
                     </div>
                     {hasContextMenu && (
                         <button
